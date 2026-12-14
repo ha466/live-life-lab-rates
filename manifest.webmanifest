@@ -1,0 +1,75 @@
+{
+  "name": "Live Life Lab Rates — Udumalpet",
+  "short_name": "Live Life Lab",
+  "description": "The complete rate list of Live Life Health Care Lab, Udumalpet. Search 122 lab tests and 7 health packages, add what you need, and see the total.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#F1F3EC",
+  "theme_color": "#0B2C21",
+  "lang": "en-IN",
+  "dir": "ltr",
+  "categories": ["medical", "health", "utilities"],
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Health packages",
+      "short_name": "Packages",
+      "description": "The seven health packages and what each includes",
+      "url": "./#packages",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "All tests",
+      "short_name": "All tests",
+      "description": "Every test on the rate list, A–Z",
+      "url": "./#all",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "icons/screen-home.png",
+      "sizes": "390x844",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Home: search the rate list and browse health packages"
+    },
+    {
+      "src": "icons/screen-results.png",
+      "sizes": "390x844",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Search results with prices and a running list"
+    }
+  ]
+}

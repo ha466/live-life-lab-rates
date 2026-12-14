@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Live Life Health Care Lab">
+  <rect width="512" height="512" fill="#0B2C21"/>
+  <rect x="34" y="34" width="444" height="444" rx="104" fill="none" stroke="#F4F7EC" stroke-opacity=".16" stroke-width="3"/>
+  <g fill="none" stroke="#F4F7EC" stroke-width="40" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M168 158v160h102"/>
+    <path d="M288 194v160h102"/>
+  </g>
+  <path d="M164 402h58l12-15 17 28 13-20 7 7h77" fill="none" stroke="#8FD3AF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
