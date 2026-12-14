@@ -20,11 +20,13 @@ Open <http://localhost:8080>. A local server is needed for the service worker; o
 
 ## What is in the app
 
-- **Search** across test names, categories and common synonyms (`sugar` finds glucose,
+- **Search** across test names, categories, package contents, and common synonyms (`sugar` finds glucose,
   `kidney` finds creatinine and urea, `cbc` finds the haemogram).
 - **Filters** by category and sort by name or price.
 - **Health packages** open a sheet with every included group and parameter.
 - **Your list** persists on the phone (localStorage) and totals the listed rates.
+- **Update rates & data** in-app via the Rate Manager button in the top bar: add, edit, or delete
+  tests and packages, edit lab contact details, import/export JSON or CSV, or reset to pre-set rates.
 - **Share** the list as text through WhatsApp, Messages, email, or copy it.
 - **Offline** after the first visit; a service worker caches the shell and fonts.
 - **Install** prompt on Android Chrome; standalone display, portrait, theme colour.
@@ -37,32 +39,44 @@ Upload the contents of this folder (not the `shots` or `.chrome` folders).
 
 No environment variables, rewrites or server routes are required.
 
-## Package it as an Android app (no Android SDK)
+## Package as an Android APK & Desktop Electron App
 
-The app is already a PWA. The reliable no-SDK route is the cloud build:
+This project supports both **offline Android APK builds via Capacitor** and **Windows Desktop builds via Electron**:
 
-1. Deploy the folder to an HTTPS URL.
-2. Open <https://www.pwabuilder.com>, enter the URL, and choose **Android**.
-3. PWABuilder generates a **Trusted Web Activity** package (APK/AAB) in the cloud.
-   It also gives you an `assetlinks.json` file.
-4. Put that file at `https://your-domain/.well-known/assetlinks.json`, then install the
-   generated package.
+### Android APK (Capacitor + GitHub Actions or local SDK)
 
-The TWA runs the same app in a full-screen Chrome shell: same code, same offline cache,
-no URL bar. Updates to the website reach the installed app without a new APK.
+- **Cloud APK build (no local Android SDK needed):** Push to `main` (or trigger `.github/workflows/build-apk.yml`), then download the `live-life-lab-apk` artifact (`live-life-lab-debug.apk`).
+- **Local APK build:** Install JDK 21 and the Android SDK (`JAVA_HOME` and `ANDROID_HOME`), then run:
 
-**Bubblewrap** can build locally, but it downloads Android SDK build tools and needs a
-JDK; use it only if you later want a fully local pipeline. Electron is desktop-only and
-does not produce Android APKs. Capacitor also needs the Android SDK.
+```powershell
+npm run build:apk
+```
 
-### Before publishing the APK
+### Desktop App (Electron)
 
-- Confirm the final HTTPS URL and make sure `start_url` and `scope` in
-  `manifest.webmanifest` resolve correctly (they are relative, so they do).
-- Add the lab's phone number and WhatsApp number if you want "Call the lab" and
-  "Send list to the lab" actions. They are deliberately not invented here.
-- Add the full street address if you want a directions action; only the town is used now.
-- Generate a new share card and screenshots from the current design if the copy changes.
+Run locally:
+
+```powershell
+npm run electron:start
+```
+
+Build a portable Windows `.exe` into `dist/`:
+
+```powershell
+npm run build:electron
+```
+
+### Hosted PWA -> TWA APK (optional)
+
+1. Deploy the static files to an HTTPS URL.
+2. Open <https://www.pwabuilder.com>, enter the URL, and choose **Android** to generate a TWA APK/AAB.
+
+### Lab & contact details
+
+Pre-set in `data.js` (`window.LAB_DATA.lab`) from the lab's printed list and flyers:
+- Phones: `9751504558`, `9751744558`, `8190004558`
+- Address: `14, Aarthi Complex, Near Punjab National Bank, Udumalpet`
+- In-charge: `S. Satheesh Kumar, DMLD., DXT` (Home collection available)
 
 ## Editing the data
 
@@ -86,15 +100,19 @@ Prices are the lab's list, not estimates. Do not change a rate without the lab's
 ## Files
 
 ```
-index.html              app shell, home, results, sheets
+index.html              app shell, home, results, sheets, rate manager
 styles.css              tokens, layout, components, dark theme, motion
-data.js                 tests and packages (generated)
-app.js                  search, filters, selection, sheets, share, theme
+data.js                 pre-set tests, packages, and lab info (window.LAB_DATA)
+app.js                  search, filters, selection, rate manager, import/export
 manifest.webmanifest    install metadata, shortcuts, screenshots
 sw.js                   offline cache
+electron/main.js        Electron desktop wrapper
+capacitor.config.json   Capacitor Android configuration
+android/                Capacitor Android project
+.github/workflows/      GitHub Actions Android APK builder
 assets/fonts/           Anek Tamil (Latin + Tamil), IBM Plex Mono (400/500)
 icons/                  app icon, screenshots, share card, render sources
-scripts/extract-data.mjs
+scripts/                extract-data.mjs, prepare-web.mjs, build-apk.mjs
 ```
 
 ## Design notes

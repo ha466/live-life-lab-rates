@@ -1,0 +1,41 @@
+{
+  "name": "live-life-lab-rates",
+  "version": "1.1.0",
+  "description": "Live Life Health Care Lab rate list app (Udumalpet) with PWA, Capacitor Android APK, and Electron desktop builds.",
+  "main": "electron/main.js",
+  "scripts": {
+    "prepare:web": "node scripts/prepare-web.mjs",
+    "cap:sync": "node scripts/prepare-web.mjs && npx cap sync android",
+    "electron:start": "node scripts/prepare-web.mjs && electron .",
+    "build:electron": "node scripts/prepare-web.mjs && electron-builder --win",
+    "build:apk": "node scripts/build-apk.mjs"
+  },
+  "build": {
+    "appId": "com.livelifelab.rates",
+    "productName": "Live Life Lab",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "electron/**/*",
+      "www/**/*",
+      "icons/icon-512.png",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "portable"
+      ],
+      "icon": "icons/icon-512.png"
+    }
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/core": "^9.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.0",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  }
+}

@@ -1,7 +1,23 @@
-// Live Life Health Care Lab — rate list.
-// Prices come from the lab's own printed list. Do not edit a rate here without
-// confirming it at the counter.
-const DATA = {
+// Live Life Health Care Lab — pre-set rate list (Udumalpet).
+// Prices and details come from the lab's printed rate list and package flyers.
+window.LAB_DATA = {
+  "lab": {
+    "name": "Live Life Health Care Lab",
+    "shortName": "Live Life",
+    "subtitle": "Quality Laboratory Services",
+    "place": "Udumalpet, Tamil Nadu",
+    "placeTamil": "உடுமலைப்பேட்டை",
+    "address": "14, Aarthi Complex, Near Punjab National Bank, Udumalpet",
+    "addressTamil": "14, ஆர்த்தி காம்ப்ளக்ஸ், பஞ்சாப் நேஷனல் வங்கி அருகில், உடுமலை.",
+    "inCharge": "S. Satheesh Kumar, DMLD., DXT",
+    "phones": [
+      "9751504558",
+      "9751744558",
+      "8190004558"
+    ],
+    "homeCollection": true,
+    "version": "2026-12"
+  },
   "tests": [
     {
       "id": "hb-tc-dc-esr",
@@ -505,7 +521,7 @@ const DATA = {
       "code": "BIO",
       "price": 400,
       "note": null,
-      "kw": ""
+      "kw": "diabetes sugar a1c"
     },
     {
       "id": "blood-urea",
@@ -586,7 +602,7 @@ const DATA = {
       "code": "BIO",
       "price": 100,
       "note": null,
-      "kw": ""
+      "kw": "ast liver"
     },
     {
       "id": "sgpt",
@@ -595,7 +611,7 @@ const DATA = {
       "code": "BIO",
       "price": 100,
       "note": null,
-      "kw": ""
+      "kw": "alt liver"
     },
     {
       "id": "total-protein",
@@ -622,7 +638,7 @@ const DATA = {
       "code": "BIO",
       "price": 100,
       "note": null,
-      "kw": ""
+      "kw": "albumin globulin"
     },
     {
       "id": "prothrombin-time-ptinr",
@@ -631,7 +647,7 @@ const DATA = {
       "code": "BIO",
       "price": 250,
       "note": null,
-      "kw": ""
+      "kw": "pt inr clotting"
     },
     {
       "id": "aptt",
@@ -640,7 +656,7 @@ const DATA = {
       "code": "BIO",
       "price": 250,
       "note": null,
-      "kw": ""
+      "kw": "clotting"
     },
     {
       "id": "ckmb",
@@ -811,7 +827,7 @@ const DATA = {
       "code": "THY",
       "price": 280,
       "note": null,
-      "kw": ""
+      "kw": "thyroid"
     },
     {
       "id": "ft3-ft4-tsh",
@@ -820,7 +836,7 @@ const DATA = {
       "code": "THY",
       "price": 680,
       "note": null,
-      "kw": ""
+      "kw": "thyroid"
     },
     {
       "id": "biopsy",
@@ -1110,9 +1126,14 @@ const DATA = {
       "code": "PKG",
       "price": 1600,
       "note": null,
-      "kw": "kidney",
-      "params": null,
-      "groups": [],
+      "kw": "pre op preop surgery operative cbc bt ct sugar urea creatinine hiv hbsag hcv kidney",
+      "params": 10,
+      "groups": [
+        {
+          "title": "Included tests (10)",
+          "detail": "CBC, Blood Group & Rh, BT, CT, Blood Sugar, Blood Urea, Serum Creatinine, HIV, HBsAg, HCV"
+        }
+      ],
       "fasting": false
     },
     {
@@ -1355,7 +1376,7 @@ const DATA = {
       "code": "PKG",
       "price": 3999,
       "note": null,
-      "kw": "lipid cholesterol triglycerides liver bilirubin sgot sgpt kidney urea creatinine calcium uric acid cbc hba1c diabetes sugar thyroid tsh ft3 ft4 ggt phosphorous ige homocysteine sodium chloride vitamin d b12 cardiac lipoprotein apolipoprotein hs-crp iron tibc uibc package profile checkup",
+      "kw": "lipid cholesterol triglycerides liver bilirubin sgot sgpt kidney urea creatinine calcium uric acid cbc hba1c diabetes sugar thyroid tsh ft3 ft4 ggt phosphorous ige homocysteine sodium chloride vitamin d b12 cardiac lipoprotein apolipoprotein hs-crp iron tibc uibc package profile checkup aarogyam",
       "params": 78,
       "groups": [
         {

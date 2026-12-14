@@ -49,6 +49,12 @@
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/></symbol>
   <symbol id="i-box" viewBox="0 0 24 24"><path d="m3.5 7.2 8.5-4 8.5 4v9.6l-8.5 4-8.5-4Z"/><path d="M3.5 7.2 12 11.2l8.5-4M12 11.2v9.6"/></symbol>
   <symbol id="i-install" viewBox="0 0 24 24"><path d="M12 3.5v11M8 10.5l4 4 4-4M4.5 16.5v2A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5v-2"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3.5v11.5M8 11l4 4 4-4M4.5 17.5V19a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-1.5"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V3.5M8 7.5l4-4 4 4M4.5 17.5V19a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-1.5"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
 </svg>
 
 <div class="app">
@@ -62,6 +68,9 @@
         </span>
       </a>
       <div class="bar-actions">
+        <button class="icon-btn" id="manageBtn" type="button" aria-label="Update rates and data" title="Update rates &amp; data">
+          <svg class="ico" aria-hidden="true"><use href="#i-edit"/></svg>
+        </button>
         <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch theme">
           <svg class="ico" aria-hidden="true"><use id="themeIcon" href="#i-moon"/></svg>
         </button>
@@ -144,10 +153,15 @@
 
       <footer class="foot">
         <p class="foot-mark" aria-hidden="true">LL</p>
-        <p class="foot-name">Live Life Health Care Lab</p>
-        <p class="foot-place">Udumalpet, Tamil Nadu <span class="sep">·</span> <span lang="ta">உடுமலைப்பேட்டை</span></p>
+        <p class="foot-name" id="footName">Live Life Health Care Lab</p>
+        <p class="foot-place" id="footPlace">14, Aarthi Complex, Near PNB, Udumalpet <span class="sep">·</span> <span lang="ta">உடுமலைப்பேட்டை</span></p>
+        <p class="foot-meta" id="footMeta">S. Satheesh Kumar, DMLD., DXT · Home collection available</p>
+        <div class="foot-phones" id="footPhones"></div>
         <p class="foot-note">Prices come from the lab’s printed rate list. If a rate has changed, the rate at the counter applies.</p>
         <div class="foot-actions">
+          <button class="btn btn-ghost btn-sm" id="manageBtnFoot" type="button">
+            <svg class="ico" aria-hidden="true"><use href="#i-edit"/></svg> Update rates
+          </button>
           <button class="btn btn-ghost btn-sm" id="installBtn" type="button" hidden>
             <svg class="ico" aria-hidden="true"><use href="#i-install"/></svg> Install app
           </button>
@@ -257,9 +271,14 @@
         <p class="eyebrow">Health package</p>
         <h2 id="pkgTitle">Package</h2>
       </div>
-      <button class="icon-btn sheet-close" type="button" data-close aria-label="Close package">
-        <svg class="ico" aria-hidden="true"><use href="#i-x"/></svg>
-      </button>
+      <div class="sheet-head-actions">
+        <button class="icon-btn" id="pkgEditBtn" type="button" aria-label="Edit package" title="Edit package">
+          <svg class="ico" aria-hidden="true"><use href="#i-edit"/></svg>
+        </button>
+        <button class="icon-btn sheet-close" type="button" data-close aria-label="Close package">
+          <svg class="ico" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
     </div>
     <div class="sheet-scroll">
       <div class="pkg-price-row">
@@ -293,8 +312,13 @@
       </button>
     </div>
     <div class="sheet-scroll">
-      <p class="about-p">This is the rate list of Live Life Health Care Lab, Udumalpet: <b><span data-fact="tests">122</span> individual tests</b> and <b><span data-fact="packages">7</span> health packages</b>. Prices are in rupees and follow the lab’s printed list. If something has changed, the rate at the counter applies.</p>
-      <p class="about-p">Your selected tests are saved on this phone and stay available offline. Nothing is sent anywhere.</p>
+      <p class="about-p">This is the rate list of <span id="aboutLabName">Live Life Health Care Lab</span>, Udumalpet: <b><span data-fact="tests">122</span> individual tests</b> and <b><span data-fact="packages">7</span> health packages</b>. Prices are in rupees and follow the lab’s printed list. If something has changed, the rate at the counter applies.</p>
+      <p class="about-p">Your selected tests and any rate updates are saved on this device and stay available offline.</p>
+
+      <div class="about-block" id="aboutLabBlock">
+        <p class="about-label">Lab contact &amp; address</p>
+        <div class="about-card" id="aboutLab"></div>
+      </div>
 
       <div class="about-block">
         <p class="about-label">Appearance</p>
@@ -306,6 +330,9 @@
       </div>
 
       <div class="about-actions">
+        <button class="btn btn-primary" id="manageBtnAbout" type="button">
+          <svg class="ico" aria-hidden="true"><use href="#i-edit"/></svg> Update rates &amp; data
+        </button>
         <button class="btn btn-primary" id="installBtn2" type="button" hidden>
           <svg class="ico" aria-hidden="true"><use href="#i-install"/></svg> Install on this phone
         </button>
@@ -313,7 +340,214 @@
           <svg class="ico" aria-hidden="true"><use href="#i-share"/></svg> Share this app
         </button>
       </div>
-      <p class="foot-fine">Version 1.0 <span class="sep">·</span> Live Life Health Care Lab, Udumalpet</p>
+      <p class="foot-fine">Version 1.1 <span class="sep">·</span> Live Life Health Care Lab, Udumalpet</p>
+    </div>
+  </div>
+</dialog>
+
+<!-- UPDATE DATA / RATE MANAGER -->
+<dialog class="sheet sheet--tall" id="manageSheet" aria-labelledby="manageTitle">
+  <div class="sheet-inner">
+    <div class="grab" aria-hidden="true"><span></span></div>
+    <div class="sheet-head">
+      <div class="manage-head-left">
+        <button class="icon-btn" id="mBackBtn" type="button" aria-label="Back to rate manager" hidden>
+          <svg class="ico" aria-hidden="true"><use href="#i-back"/></svg>
+        </button>
+        <div>
+          <p class="eyebrow" id="manageEyebrow">Rate manager</p>
+          <h2 id="manageTitle">Update rates &amp; data</h2>
+        </div>
+      </div>
+      <button class="icon-btn sheet-close" type="button" data-close aria-label="Close rate manager">
+        <svg class="ico" aria-hidden="true"><use href="#i-x"/></svg>
+      </button>
+    </div>
+
+    <div class="manage-tabs-wrap" id="mTabsWrap">
+      <p class="manage-status" id="manageStatus">Using pre-set lab rates</p>
+      <div class="seg" id="manageTabs" role="tablist" aria-label="Data sections">
+        <button type="button" role="tab" data-mtab="tests" aria-selected="true" aria-pressed="true">Tests</button>
+        <button type="button" role="tab" data-mtab="packages" aria-selected="false" aria-pressed="false">Packages</button>
+        <button type="button" role="tab" data-mtab="backup" aria-selected="false" aria-pressed="false">Backup &amp; Lab</button>
+      </div>
+    </div>
+
+    <div class="sheet-scroll" id="mScroll">
+      <!-- TAB: TESTS -->
+      <div id="mTabTests">
+        <div class="m-toolbar">
+          <div class="m-search">
+            <svg class="ico" aria-hidden="true"><use href="#i-search"/></svg>
+            <input id="mSearch" type="search" placeholder="Filter tests to edit..." autocomplete="off" spellcheck="false" aria-label="Filter tests to edit">
+          </div>
+          <button class="btn btn-primary btn-sm" id="mAddTestBtn" type="button">
+            <svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg> Add test
+          </button>
+        </div>
+        <p class="m-hint" id="mTestCount"></p>
+        <ul class="m-list" id="mTestList"></ul>
+      </div>
+
+      <!-- TAB: PACKAGES -->
+      <div id="mTabPackages" hidden>
+        <div class="m-toolbar m-toolbar--end">
+          <p class="m-hint" id="mPkgCount"></p>
+          <button class="btn btn-primary btn-sm" id="mAddPkgBtn" type="button">
+            <svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg> Add package
+          </button>
+        </div>
+        <ul class="m-list" id="mPkgList"></ul>
+      </div>
+
+      <!-- TAB: BACKUP & LAB -->
+      <div id="mTabBackup" hidden>
+        <section class="m-card">
+          <h3>Import &amp; Export rates</h3>
+          <p class="m-card-sub">Back up your rates or bulk-update from a JSON or CSV file (`Name,Category,Price,Note,Keywords`).</p>
+          <div class="m-btn-grid">
+            <button class="btn btn-ghost btn-sm" id="exportJsonBtn" type="button">
+              <svg class="ico" aria-hidden="true"><use href="#i-download"/></svg> Export JSON
+            </button>
+            <button class="btn btn-ghost btn-sm" id="exportCsvBtn" type="button">
+              <svg class="ico" aria-hidden="true"><use href="#i-download"/></svg> Export CSV
+            </button>
+            <button class="btn btn-ghost btn-sm" id="copyJsonBtn" type="button">
+              <svg class="ico" aria-hidden="true"><use href="#i-share"/></svg> Copy JSON
+            </button>
+            <label class="btn btn-primary btn-sm m-file-btn">
+              <svg class="ico" aria-hidden="true"><use href="#i-upload"/></svg> Import file
+              <input id="importFileInput" type="file" accept=".json,.csv,.txt,application/json,text/csv" hidden>
+            </label>
+          </div>
+          <details class="m-paste-box">
+            <summary>Or paste JSON / CSV data directly</summary>
+            <textarea id="importPasteText" rows="5" placeholder="Paste JSON export or CSV lines:&#10;CBC,Haematology,300&#10;Thyroid Profile,Thyroid,480"></textarea>
+            <div class="m-paste-actions">
+              <label class="m-check"><input type="checkbox" id="importReplaceChk"> Replace existing list (unchecked = merge/update)</label>
+              <button class="btn btn-primary btn-sm" id="importPasteBtn" type="button">Apply pasted data</button>
+            </div>
+          </details>
+          <div class="m-import-preview" id="importPreview" hidden>
+            <p id="importPreviewMsg"></p>
+            <div class="m-paste-actions">
+              <button class="btn btn-primary btn-sm" id="importMergeConfirm" type="button">Merge / Update</button>
+              <button class="btn btn-ghost btn-sm" id="importReplaceConfirm" type="button">Replace all</button>
+              <button class="text-btn" id="importCancelBtn" type="button">Cancel</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="m-card">
+          <h3>Lab contact &amp; header info</h3>
+          <form id="labInfoForm" class="m-form">
+            <label class="m-field">
+              <span>Lab name</span>
+              <input id="fLabName" type="text" required>
+            </label>
+            <label class="m-field">
+              <span>Address</span>
+              <input id="fLabAddress" type="text">
+            </label>
+            <label class="m-field">
+              <span>Address (Tamil)</span>
+              <input id="fLabAddressTa" type="text">
+            </label>
+            <label class="m-field">
+              <span>In-charge / Qualification</span>
+              <input id="fLabCharge" type="text">
+            </label>
+            <label class="m-field">
+              <span>Phone numbers (comma separated)</span>
+              <input id="fLabPhones" type="text" placeholder="9751504558, 9751744558, 8190004558">
+            </label>
+            <label class="m-check">
+              <input id="fLabHomeCol" type="checkbox"> Home collection available
+            </label>
+            <button class="btn btn-primary btn-sm" type="submit">Save lab details</button>
+          </form>
+        </section>
+
+        <section class="m-card m-card--warn">
+          <h3>Restore pre-set rates</h3>
+          <p class="m-card-sub">Reset all tests, packages, and lab info back to the original pre-set rate list on this device.</p>
+          <button class="btn btn-ghost btn-sm" id="resetPresetBtn" type="button">
+            <svg class="ico" aria-hidden="true"><use href="#i-refresh"/></svg> Reset to pre-set data
+          </button>
+        </section>
+      </div>
+
+      <!-- SUBVIEW: TEST EDITOR -->
+      <form id="mTestForm" class="m-form" hidden>
+        <input type="hidden" id="ftId">
+        <label class="m-field">
+          <span>Test name</span>
+          <input id="ftName" type="text" required placeholder="e.g. HbA1C">
+        </label>
+        <div class="m-row-2">
+          <label class="m-field">
+            <span>Category</span>
+            <select id="ftCat"></select>
+          </label>
+          <label class="m-field">
+            <span>Price (₹)</span>
+            <input id="ftPrice" type="number" min="0" step="1" required placeholder="400">
+          </label>
+        </div>
+        <label class="m-field" id="ftCustomCatWrap" hidden>
+          <span>New category name</span>
+          <input id="ftCustomCat" type="text" placeholder="e.g. Hormones">
+        </label>
+        <label class="m-field">
+          <span>Price note (optional)</span>
+          <input id="ftNote" type="text" placeholder="e.g. by size (adds + after price)">
+        </label>
+        <label class="m-field">
+          <span>Search keywords (optional)</span>
+          <input id="ftKw" type="text" placeholder="e.g. sugar diabetes a1c">
+        </label>
+        <div class="m-form-foot">
+          <button class="btn btn-primary" type="submit">Save test</button>
+          <button class="btn btn-ghost" id="ftCancelBtn" type="button">Cancel</button>
+          <button class="btn btn-danger-ghost" id="ftDeleteBtn" type="button" hidden>Delete test</button>
+        </div>
+      </form>
+
+      <!-- SUBVIEW: PACKAGE EDITOR -->
+      <form id="mPkgForm" class="m-form" hidden>
+        <input type="hidden" id="fpId">
+        <label class="m-field">
+          <span>Package name</span>
+          <input id="fpName" type="text" required placeholder="e.g. LIVE B Pro Package (59 parameters)">
+        </label>
+        <div class="m-row-2">
+          <label class="m-field">
+            <span>Price (₹)</span>
+            <input id="fpPrice" type="number" min="0" step="1" required placeholder="1999">
+          </label>
+          <label class="m-field">
+            <span>Parameters count</span>
+            <input id="fpParams" type="number" min="1" step="1" placeholder="59">
+          </label>
+        </div>
+        <label class="m-check">
+          <input id="fpFasting" type="checkbox"> 10–12 hours fasting essential
+        </label>
+        <label class="m-field">
+          <span>Search keywords (optional)</span>
+          <input id="fpKw" type="text" placeholder="e.g. master checkup thyroid lipid">
+        </label>
+        <div class="m-groups-head">
+          <span>Included test groups</span>
+          <button class="text-btn" id="fpAddGroupBtn" type="button">+ Add group</button>
+        </div>
+        <div id="fpGroupsList" class="m-groups-list"></div>
+        <div class="m-form-foot">
+          <button class="btn btn-primary" type="submit">Save package</button>
+          <button class="btn btn-ghost" id="fpCancelBtn" type="button">Cancel</button>
+          <button class="btn btn-danger-ghost" id="fpDeleteBtn" type="button" hidden>Delete package</button>
+        </div>
+      </form>
     </div>
   </div>
 </dialog>

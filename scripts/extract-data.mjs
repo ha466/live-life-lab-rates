@@ -102,10 +102,9 @@ console.log(
 console.log("min:", Math.min(...tests.map((t) => t.price)), "max:", Math.max(...tests.map((t) => t.price)));
 console.log("packages:", packages.map((p) => `${p.name} | ${p.price} | ${p.params}`));
 
-const out = `// Live Life Health Care Lab — rate list.
-// Prices come from the lab's own printed list. Do not edit a rate here without
-// confirming it at the counter.
-const DATA = ${JSON.stringify({ tests, packages }, null, 2)};
+const out = `// Live Life Health Care Lab — pre-set rate list.
+// Prices come from the lab's own printed list. Edit in the app or update this preset.
+window.LAB_DATA = ${JSON.stringify({ tests, packages }, null, 2)};
 `;
 
 await writeFile(new URL("../data.js", import.meta.url), out, "utf8");
