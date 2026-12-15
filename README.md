@@ -1,7 +1,8 @@
 # Live Life Lab Rates
 
 A mobile-first rate list for **Live Life Health Care Lab, Udumalpet**. Search 122 tests
-and 7 health packages, add what you need, keep a running total, and share the list. It is
+and 7 health packages, add what you need, keep a running total, and share the list. 69
+rates have been revised to the lab's 2023 MRP and are tagged **MRP**. It is
 also an installable PWA that works offline, so it can be packaged for Android without
 installing the Android SDK.
 
@@ -22,6 +23,7 @@ Open <http://localhost:8080>. A local server is needed for the service worker; o
 
 - **Search** across test names, categories, package contents, and common synonyms (`sugar` finds glucose,
   `kidney` finds creatinine and urea, `cbc` finds the haemogram).
+- **MRP tag** on the 69 tests repriced from the 2023 master list; the edit sheet shows the earlier rate.
 - **Filters** by category and sort by name or price.
 - **Health packages** open a sheet with every included group and parameter.
 - **Your list** persists on the phone (localStorage) and totals the listed rates.
@@ -81,17 +83,25 @@ Pre-set in `data.js` (`window.LAB_DATA.lab`) from the lab's printed list and fly
 ## Editing the data
 
 `data.js` is generated from the original price-list export by
-`scripts/extract-data.mjs`. It contains:
+`scripts/extract-data.mjs`, then hand-maintained to add the lab block and the
+2023 revised rates. It contains:
 
 - `tests`: 122 entries with `id`, `name`, `cat`, `code`, `price`, optional `note`, `kw`.
+  Entries updated from the 2023 master price list also carry `oldPrice` and
+  `ourRate: true`; their `price` is the 2023 MRP ("Our Lab Rate") and the app shows
+  an **MRP** tag next to it. B2B/lab-cost rates from the PDF are never imported.
 - `packages`: 7 entries with `groups` (what is inside) and a `fasting` flag where the
   lab's own list states it.
 
-Edit `data.js` directly for small corrections, or update the source export and rerun:
+69 of the 122 tests were matched to the 2023 master list (Amendment 03, 27.01.2023)
+and repriced to its MRP column. The remaining tests are not in that master list, so
+their original rates are unchanged. Ambiguous or combined tests (for example
+"Grams Stain & Acid Fast Stain") were deliberately left unmatched rather than guessed.
 
-```powershell
-node scripts/extract-data.mjs
-```
+Edit `data.js` directly for small corrections. `scripts/extract-data.mjs` is a
+one-off importer for the original HTML export; it rewrites `data.js` from that export
+and does not know about the lab block or the 2023 rates, so do not rerun it unless you
+intend to rebuild the whole file.
 
 Then bump `VERSION` in `sw.js` so installed copies fetch the new data.
 

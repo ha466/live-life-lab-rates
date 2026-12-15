@@ -118,6 +118,10 @@
       price,
       note: t?.note ? String(t.note).trim() : null,
       kw: String(t?.kw || "").trim(),
+      ...(t?.oldPrice != null && Number.isFinite(Number(t.oldPrice))
+        ? { oldPrice: Math.max(0, Math.round(Number(t.oldPrice))) }
+        : {}),
+      ...(t?.ourRate ? { ourRate: true } : {}),
     };
   }
 
@@ -790,7 +794,7 @@
         <span class="row-name">${highlight(t.name, tokens)}</span>
       </div>
       <div class="row-side">
-        <span class="row-price">${esc(priceLabel(t))}</span>
+        <span class="row-rate">${t.ourRate ? `<span class="rate-tag">MRP</span>` : ""}<span class="row-price">${esc(priceLabel(t))}</span></span>
         <button class="add" type="button" data-add="${esc(t.id)}" aria-pressed="${on}" aria-label="${on ? "Remove" : "Add"} ${esc(t.name)}, ${esc(priceLabel(t))}">
           <svg class="ico" aria-hidden="true"><use href="#i-${on ? "check" : "plus"}"/></svg>
         </button>
@@ -966,7 +970,7 @@
       if (!item) return "";
       return `<li>
         <span class="picked-name">${esc(item.name)}<small>${esc(item.kind === "package" ? "Health package" : item.code + " · " + catLabel(item.cat))}</small></span>
-        <span class="picked-price">${esc(priceLabel(item))}</span>
+        <span class="picked-price">${item.ourRate ? `<span class="rate-tag">MRP</span>` : ""}${esc(priceLabel(item))}</span>
         <button class="remove" type="button" data-remove="${esc(id)}" aria-label="Remove ${esc(item.name)}">
           <svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg>
         </button>
@@ -1257,6 +1261,7 @@
   const ftCustomCatWrap = $("#ftCustomCatWrap");
   const ftCustomCat = $("#ftCustomCat");
   const ftPrice = $("#ftPrice");
+  const ftOldPrice = $("#ftOldPrice");
   const ftNote = $("#ftNote");
   const ftKw = $("#ftKw");
   const ftDeleteBtn = $("#ftDeleteBtn");
@@ -1351,7 +1356,7 @@
 
     mTestList.innerHTML = list.map((t) => `<li class="m-item">
       <div class="m-item-body">
-        <div class="m-item-meta"><span>${esc(t.code)} · ${esc(catLabel(t.cat))}</span>${testStatusBadge(t)}</div>
+        <div class="m-item-meta"><span>${esc(t.code)} · ${esc(catLabel(t.cat))}</span>${t.ourRate ? `<span class="m-badge m-badge--mrp">MRP</span>` : ""}${testStatusBadge(t)}</div>
         <div class="m-item-name">${esc(t.name)}</div>
       </div>
       <span class="m-item-price">${esc(priceLabel(t))}</span>
@@ -1458,6 +1463,11 @@
     ftId.value = existing ? existing.id : "";
     ftName.value = existing ? existing.name : "";
     ftPrice.value = existing ? String(existing.price) : "";
+    if (ftOldPrice) {
+      const hasOld = existing?.oldPrice != null;
+      ftOldPrice.hidden = !hasOld;
+      ftOldPrice.textContent = hasOld ? `2023 MRP. Earlier rate ${money(existing.oldPrice)}` : "";
+    }
     ftNote.value = existing?.note || "";
     ftKw.value = existing?.kw || "";
     populateCategorySelect(existing ? existing.cat : (state.cat !== "all" && state.cat !== "Package" ? state.cat : "Haematology"));

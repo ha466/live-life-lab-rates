@@ -1355,6 +1355,24 @@ a {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+.row-rate {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+}
+.rate-tag {
+  padding: 0 4px;
+  border-radius: 3px;
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-family: var(--mono);
+  font-size: 8.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
 .add {
   width: 44px;
   height: 44px;
@@ -1699,6 +1717,10 @@ dialog.sheet.is-closing::backdrop {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+.picked-price .rate-tag {
+  margin-right: 4px;
+  vertical-align: 1px;
+}
 .remove {
   width: 44px;
   height: 44px;
@@ -2020,6 +2042,16 @@ dialog.sheet--tall .sheet-inner {
   background: var(--brand-soft);
   color: var(--brand);
   font-weight: 600;
+}
+.m-badge--mrp {
+  background: var(--lime);
+  color: var(--ink);
+}
+.m-old {
+  margin: -2px 0 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--muted);
 }
 .m-item-name {
   margin-top: 2px;
