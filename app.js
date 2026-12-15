@@ -4,6 +4,7 @@
   "use strict";
 
   const PRESET_RAW = window.LAB_DATA || window.DATA || {};
+  const OUTSOURCE_RAW = Array.isArray(window.OUTSOURCE_DATA?.tests) ? window.OUTSOURCE_DATA.tests : [];
   const CATALOG_KEY = "llab.catalog.v1";
 
   // ---------- Small helpers ----------
@@ -40,17 +41,32 @@
     Culture: "CUL",
     Pathology: "PAT",
     Thyroid: "THY",
+    Hormones: "HOR",
+    Vitamins: "VIT",
+    "Tumour markers": "TUM",
+    Autoimmune: "IMM",
+    Allergy: "ALG",
+    Molecular: "MOL",
+    Microbiology: "MIC",
     "Special test": "SPL",
   };
   const codeForCat = (cat) =>
     CAT_CODE[cat] || String(cat || "TST").replace(/[^a-z0-9]/gi, "").slice(0, 3).toUpperCase() || "TST";
 
   const CAT_ORDER = [
-    "Haematology", "Biochemistry", "Serology", "Special test", "Thyroid", "Urine",
-    "Electrolytes", "Motion", "Stain", "Culture", "Diagnostics", "Pathology", "Semen",
+    "Haematology", "Biochemistry", "Serology", "Hormones", "Thyroid", "Vitamins",
+    "Tumour markers", "Autoimmune", "Allergy", "Molecular", "Microbiology",
+    "Urine", "Motion", "Semen", "Pathology", "Special test", "Stain", "Culture",
+    "Diagnostics",
   ];
-  const HOME_CATS = ["Haematology", "Biochemistry", "Serology", "Special test", "Thyroid", "Urine"];
+  const HOME_CATS = [
+    "Haematology", "Biochemistry", "Serology", "Thyroid", "Hormones", "Vitamins",
+    "Urine", "Special test",
+  ];
   const PKG_INTENT = new Set(["package", "packages", "full", "body", "checkup", "master", "panel"]);
+
+  const PLAN_LABEL = { inhouse: "In-house", outsource: "Outsource" };
+  const planOf = (t) => (t?.plan === "outsource" ? "outsource" : "inhouse");
 
   const store = {
     get(key, fallback) {
@@ -81,9 +97,17 @@
   };
 
   const PRESET_LAB = { ...DEFAULT_LAB, ...(PRESET_RAW.lab || {}) };
-  const PRESET_TESTS = Array.isArray(PRESET_RAW.tests) ? clone(PRESET_RAW.tests) : [];
+  const PRESET_TESTS = [
+    ...(Array.isArray(PRESET_RAW.tests) ? clone(PRESET_RAW.tests) : []),
+    ...clone(OUTSOURCE_RAW),
+  ];
   const PRESET_PACKAGES = Array.isArray(PRESET_RAW.packages) ? clone(PRESET_RAW.packages) : [];
-  const PRESET_TEST_MAP = new Map(PRESET_TESTS.map((t) => [t.id, JSON.stringify(t)]));
+  const PRESET_TEST_MAP = new Map(
+    PRESET_TESTS.map((t) => {
+      const s = sanitizeTest(clone(t));
+      return [s.id, JSON.stringify(s)];
+    })
+  );
   const PRESET_PKG_MAP = new Map(PRESET_PACKAGES.map((p) => [p.id, JSON.stringify(p)]));
 
   let LAB_INFO = clone(PRESET_LAB);
@@ -96,6 +120,7 @@
   let PKG_COUNT = 0;
   let MIN_TEST = 0;
   let MIN_PKG = 0;
+  let PLAN_COUNTS = { inhouse: 0, outsource: 0 };
   let hasCustomEdits = false;
 
   function sanitizeTest(t, usedIds) {
@@ -103,6 +128,7 @@
     if (!name) return null;
     const cat = String(t?.cat || "Special test").trim() || "Special test";
     const price = Math.max(0, Math.round(Number(t?.price) || 0));
+    const plan = planOf(t);
     let id = String(t?.id || slug(name)).trim() || slug(name);
     if (usedIds) {
       const base = id;
@@ -110,6 +136,17 @@
       while (usedIds.has(id)) id = `${base}-${n++}`;
       usedIds.add(id);
     }
+    const text = (v) => (v == null ? "" : String(v).trim());
+    const extra = plan === "outsource"
+      ? {
+          plan: "outsource",
+          ...(text(t?.duration) ? { duration: text(t.duration) } : {}),
+          ...(text(t?.sample) ? { sample: text(t.sample) } : {}),
+          ...(text(t?.method) ? { method: text(t.method) } : {}),
+          ...(text(t?.volume) ? { volume: text(t.volume) } : {}),
+          ...(text(t?.schedule) ? { schedule: text(t.schedule) } : {}),
+        }
+      : {};
     return {
       id,
       name,
@@ -118,6 +155,7 @@
       price,
       note: t?.note ? String(t.note).trim() : null,
       kw: String(t?.kw || "").trim(),
+      ...extra,
       ...(t?.oldPrice != null && Number.isFinite(Number(t.oldPrice))
         ? { oldPrice: Math.max(0, Math.round(Number(t.oldPrice))) }
         : {}),
@@ -190,10 +228,21 @@
       const pkgsSource = Array.isArray(saved.packages) ? saved.packages : PRESET_PACKAGES;
       TESTS = testsSource.map((t) => sanitizeTest(t, usedTestIds)).filter(Boolean);
       PACKAGES = pkgsSource.map((p) => sanitizePackage(p, usedPkgIds)).filter(Boolean);
+      // Add pre-set tests this device has never seen (for example the outsource
+      // list after an update) without touching the user's own edits.
+      const haveIds = new Set(TESTS.map((t) => t.id));
+      for (const preset of PRESET_TESTS) {
+        if (haveIds.has(preset.id)) continue;
+        const item = sanitizeTest(clone(preset));
+        if (item) {
+          TESTS.push(item);
+          haveIds.add(item.id);
+        }
+      }
       LAB_INFO = sanitizeLab(saved.lab || PRESET_LAB);
       hasCustomEdits = true;
     } else {
-      TESTS = clone(PRESET_TESTS);
+      TESTS = PRESET_TESTS.map((t) => sanitizeTest(clone(t))).filter(Boolean);
       PACKAGES = clone(PRESET_PACKAGES);
       LAB_INFO = clone(PRESET_LAB);
       hasCustomEdits = false;
@@ -210,9 +259,16 @@
     hasCustomEdits = true;
   }
 
-  function getActiveCats() {
+  function planTests(plan = state.plan) {
+    return TESTS.filter((t) => planOf(t) === plan);
+  }
+
+  function getActiveCats(plan = state.plan) {
     const counts = new Map();
-    for (const t of TESTS) counts.set(t.cat, (counts.get(t.cat) || 0) + 1);
+    for (const t of TESTS) {
+      if (planOf(t) !== plan) continue;
+      counts.set(t.cat, (counts.get(t.cat) || 0) + 1);
+    }
     const ordered = CAT_ORDER.filter((c) => counts.has(c));
     const extras = [...counts.keys()]
       .filter((c) => !CAT_ORDER.includes(c))
@@ -248,8 +304,11 @@
     infection: ["culture", "widal", "dengue", "crp", "hiv", "hbsag", "hcv"],
     arthritis: ["ra", "rheumatoid", "uric", "crp"],
     fever: ["widal", "dengue", "crp", "esr"],
-    allergy: ["ige", "eosinophil"],
-    cancer: ["afp", "cea", "ca 125", "psa", "tumor"],
+    allergy: ["ige", "eosinophil", "allergen", "allergy"],
+    cancer: ["afp", "cea", "ca 125", "psa", "tumor", "tumour"],
+    hba1c: ["glycosylated", "a1c"],
+    a1c: ["hba1c", "glycosylated"],
+    tb: ["tuberculosis", "afb", "xpert", "igra", "mantoux"],
     hormone: ["cortisol", "prolactin", "fsh", "lh", "testosterone", "estradiol", "progesterone", "amh"],
     clotting: ["pt", "aptt", "bleeding", "clotting", "dimer"],
     electrolyte: ["sodium", "potassium", "chloride", "bicarbonate", "calcium"],
@@ -301,18 +360,28 @@
       const groupText = item.kind === "package"
         ? item.groups.map((g) => `${g.title} ${g.detail}`).join(" ")
         : "";
+      const detailText = item.kind === "package"
+        ? ""
+        : [item.duration, item.sample, item.method, item.schedule, item.volume].filter(Boolean).join(" ");
       index.set(item.id, {
         name: norm(item.name),
         cat,
         kw: norm(item.kw || ""),
-        all: norm(item.name + " " + catLabel(item.cat) + " " + item.cat + " " + item.code + " " + (item.kw || "") + " " + groupText),
+        all: norm(item.name + " " + catLabel(item.cat) + " " + item.cat + " " + item.code + " " + (item.kw || "") + " " + groupText + " " + detailText),
       });
     }
 
-    TEST_COUNT = TESTS.length;
+    refreshPlanStats();
     PKG_COUNT = PACKAGES.length;
-    MIN_TEST = TESTS.length ? Math.min(...TESTS.map((t) => t.price)) : 0;
     MIN_PKG = PACKAGES.length ? Math.min(...PACKAGES.map((p) => p.price)) : 0;
+  }
+
+  function refreshPlanStats() {
+    PLAN_COUNTS = { inhouse: 0, outsource: 0 };
+    for (const t of TESTS) PLAN_COUNTS[planOf(t)] += 1;
+    TEST_COUNT = PLAN_COUNTS[state.plan] || 0;
+    const visible = TESTS.filter((t) => planOf(t) === state.plan);
+    MIN_TEST = visible.length ? Math.min(...visible.map((t) => t.price)) : 0;
   }
 
   function tokenScore(token, f) {
@@ -369,12 +438,15 @@
 
   // ---------- State ----------
 
+  const savedPlan = store.get("llab.plan.v1", "inhouse");
   const state = {
     q: "",
     cat: "all",
     sort: "default",
     view: "home",
     pkgId: null,
+    testId: null,
+    plan: savedPlan === "outsource" ? "outsource" : "inhouse",
   };
   let resultsPushed = false;
 
@@ -431,6 +503,9 @@
   const empty = $("#empty");
   const emptyTerm = $("#emptyTerm");
   const emptyChips = $("#emptyChips");
+  const emptyOther = $("#emptyOther");
+  const planGrid = $("#planGrid");
+  const resPlanSeg = $("#resPlanSeg");
 
   const tray = $("#tray");
   const trayBtn = $("#trayBtn");
@@ -453,6 +528,19 @@
   const pkgGroups = $("#pkgGroups");
   const pkgAdd = $("#pkgAdd");
   const pkgEditBtn = $("#pkgEditBtn");
+
+  const testSheet = $("#testSheet");
+  const testKicker = $("#testKicker");
+  const testTitle = $("#testTitle");
+  const testMeta = $("#testMeta");
+  const testPrice = $("#testPrice");
+  const testOld = $("#testOld");
+  const testDur = $("#testDur");
+  const testDurText = $("#testDurText");
+  const testFacts = $("#testFacts");
+  const testNote = $("#testNote");
+  const testAdd = $("#testAdd");
+  const testEditBtn = $("#testEditBtn");
 
   const aboutSheet = $("#aboutSheet");
   const themeSeg = $("#themeSeg");
@@ -482,7 +570,7 @@
   const installBtn = $("#installBtn");
   const installBtn2 = $("#installBtn2");
 
-  const sheets = [listSheet, pkgSheet, aboutSheet, manageSheet];
+  const sheets = [listSheet, pkgSheet, testSheet, aboutSheet, manageSheet];
 
   // ---------- Facts & Lab Info ----------
 
@@ -491,6 +579,11 @@
     $$("[data-fact='packages']").forEach((el) => { el.textContent = PKG_COUNT; });
     $$("[data-fact='from']").forEach((el) => { el.textContent = money(MIN_TEST); });
     $$("[data-fact='pkgfrom']").forEach((el) => { el.textContent = money(MIN_PKG); });
+    $$("[data-fact='in']").forEach((el) => { el.textContent = PLAN_COUNTS.inhouse; });
+    $$("[data-fact='out']").forEach((el) => { el.textContent = PLAN_COUNTS.outsource; });
+    $$("[data-plan-count]").forEach((el) => {
+      el.textContent = PLAN_COUNTS[el.dataset.planCount] ?? 0;
+    });
   }
 
   function phonePillsHTML(phones) {
@@ -540,7 +633,7 @@
     selection = new Set([...selection].filter((id) => byId.has(id)));
     if (selection.size !== beforeSize) saveSelection();
 
-    if (state.cat !== "all" && state.cat !== "Package" && !TESTS.some((t) => t.cat === state.cat)) {
+    if (state.cat !== "all" && state.cat !== "Package" && !planTests().some((t) => t.cat === state.cat)) {
       state.cat = "all";
     }
 
@@ -554,24 +647,86 @@
       if (byId.has(state.pkgId)) openPkg(state.pkgId);
       else closeSheet(pkgSheet);
     }
+    if (testSheet.open && state.testId && !byId.has(state.testId)) closeSheet(testSheet);
+  }
+
+  // ---------- Rate plan ----------
+
+  function syncPlanUI() {
+    $$("#planGrid [data-plan], #resPlanSeg [data-plan]").forEach((b) => {
+      b.setAttribute("aria-pressed", String(b.dataset.plan === state.plan));
+    });
+  }
+
+  function setPlan(plan, { resetCat = false } = {}) {
+    const next = plan === "outsource" ? "outsource" : "inhouse";
+    const changed = next !== state.plan;
+    state.plan = next;
+    store.set("llab.plan.v1", next);
+    if (next === "outsource" && state.cat === "Package") state.cat = "all";
+    if (resetCat || (state.cat !== "all" && state.cat !== "Package" && !TESTS.some((t) => planOf(t) === next && t.cat === state.cat))) {
+      state.cat = "all";
+    }
+    refreshPlanStats();
+    syncPlanUI();
+    if (!changed) return;
+    if (state.view === "results") {
+      ensureResultsHistory();
+      renderResults({ top: true });
+    } else {
+      renderHome();
+      renderChips();
+    }
+  }
+
+  // If a search finds nothing in the current plan, offer the other plan.
+  function otherPlanMatches() {
+    const other = state.plan === "outsource" ? "inhouse" : "outsource";
+    const tokens = searchTokens();
+    const qn = norm(state.q);
+    let count = 0;
+    for (const t of TESTS) {
+      if (planOf(t) !== other) continue;
+      if (!qn && state.cat !== "all" && state.cat !== "Package" && t.cat !== state.cat) continue;
+      if (qn && scoreItem(t, tokens, qn) === null) continue;
+      count += 1;
+    }
+    return { plan: other, count };
   }
 
   // ---------- Home ----------
 
   const FEATURED = ["LIVE B ", "LIVE C ", "LIVE D "];
-  const COMMON = [
-    ["Complete Haemogram", "CBC"],
-    ["Blood Glucose", "Blood sugar"],
-    ["HbA1C", "HbA1c"],
-    ["Lipid Profile", "Lipid profile"],
-    ["TFT", "Thyroid (TFT)"],
-    ["Vit D3", "Vitamin D3"],
-    ["Serum Creatinine", "Creatinine"],
-    ["Urine Complete", "Urine routine"],
-  ];
+  const COMMON = {
+    inhouse: [
+      ["Complete Haemogram", "CBC"],
+      ["Blood Glucose", "Blood sugar"],
+      ["HbA1C", "HbA1c"],
+      ["Lipid Profile", "Lipid profile"],
+      ["TFT", "Thyroid (TFT)"],
+      ["Vit D3", "Vitamin D3"],
+      ["Serum Creatinine", "Creatinine"],
+      ["Urine Complete", "Urine routine"],
+    ],
+    outsource: [
+      ["25 Hydroxyvitamin D", "Vitamin D"],
+      ["TFT", "Thyroid (TFT)"],
+      ["Testosterone", "Testosterone"],
+      ["Cortisol", "Cortisol"],
+      ["PSA", "PSA"],
+      ["HbA1C", "HbA1c"],
+      ["Ferritin", "Ferritin"],
+      ["Vitamin B12", "Vitamin B12"],
+    ],
+  };
 
-  function findTest(prefix) {
-    return TESTS.find((t) => t.name.toLowerCase().startsWith(prefix.toLowerCase()));
+  function findTest(term) {
+    const n = norm(term);
+    const list = planTests();
+    return list.find((t) => norm(t.name) === n)
+      || list.find((t) => norm(t.name).startsWith(n))
+      || list.find((t) => norm(t.name).includes(n))
+      || null;
   }
 
   function pkgCardHTML(p, dark) {
@@ -586,6 +741,7 @@
   }
 
   function renderHome() {
+    const visible = planTests();
     const featuredPkgs = [];
     const seen = new Set();
     for (const prefix of FEATURED) {
@@ -599,8 +755,8 @@
     const railPkgs = [...featuredPkgs, ...restPkgs];
     pkgRail.innerHTML = railPkgs.map((p, i) => pkgCardHTML(p, i === 2)).join("");
 
-    quickGrid.innerHTML = COMMON.map(([prefix, label]) => {
-      const t = findTest(prefix);
+    quickGrid.innerHTML = (COMMON[state.plan] || COMMON.inhouse).map(([term, label]) => {
+      const t = findTest(term);
       if (!t) return "";
       return `<button class="quick" type="button" data-quick="${esc(t.name)}" aria-label="Search ${esc(t.name)}, ${esc(priceLabel(t))}">
         <span>${esc(label)}</span><b>${esc(priceLabel(t))}</b>
@@ -614,8 +770,8 @@
     ].slice(0, 6);
 
     catGrid.innerHTML = homeCats.map((cat) => {
-      const count = TESTS.filter((t) => t.cat === cat).length;
-      const code = TESTS.find((t) => t.cat === cat)?.code || codeForCat(cat);
+      const count = visible.filter((t) => t.cat === cat).length;
+      const code = visible.find((t) => t.cat === cat)?.code || codeForCat(cat);
       return `<button class="cat" type="button" data-cat="${esc(cat)}">
         <span class="cat-code">${esc(code)}</span>
         <span class="cat-name">${esc(catLabel(cat))}</span>
@@ -624,7 +780,19 @@
     }).join("");
 
     fillFacts();
+    const inhouse = state.plan === "inhouse";
+    const pkgSec = $("#pkgSec");
+    const pkgNote = $("#pkgNote");
+    const heroPkgBit = $("#heroPkgBit");
+    const heroPkgStat = $("#heroPkgStat");
+    const heroStats = $("#heroStats");
+    if (pkgSec) pkgSec.hidden = !inhouse;
+    if (pkgNote) pkgNote.hidden = !inhouse;
+    if (heroPkgBit) heroPkgBit.hidden = !inhouse;
+    if (heroPkgStat) heroPkgStat.hidden = !inhouse;
+    if (heroStats) heroStats.classList.toggle("stats--2", !inhouse);
     renderRecents();
+    syncPlanUI();
   }
 
   function renderRecents() {
@@ -725,11 +893,14 @@
 
   function renderChips() {
     const activeCats = getActiveCats();
+    const visible = planTests();
     const chips = [
       `<button class="chip" type="button" data-cat="all" aria-pressed="${state.cat === "all"}">All <span>${TEST_COUNT}</span></button>`,
-      `<button class="chip" type="button" data-cat="Package" aria-pressed="${state.cat === "Package"}">Packages <span>${PKG_COUNT}</span></button>`,
+      ...(state.plan === "inhouse"
+        ? [`<button class="chip" type="button" data-cat="Package" aria-pressed="${state.cat === "Package"}">Packages <span>${PKG_COUNT}</span></button>`]
+        : []),
       ...activeCats.map((cat) => {
-        const count = TESTS.filter((t) => t.cat === cat).length;
+        const count = visible.filter((t) => t.cat === cat).length;
         return `<button class="chip" type="button" data-cat="${esc(cat)}" aria-pressed="${state.cat === cat}">${esc(catLabel(cat))} <span>${count}</span></button>`;
       }),
     ];
@@ -753,7 +924,7 @@
     let pkgs = [];
 
     if (cat !== "Package") {
-      for (const t of TESTS) {
+      for (const t of planTests()) {
         if (cat !== "all" && t.cat !== cat) continue;
         let score = 0;
         if (hasQ) {
@@ -765,7 +936,7 @@
       tests = sortItems(tests);
     }
 
-    if (cat === "Package" || (cat === "all" && hasQ)) {
+    if (state.plan === "inhouse" && (cat === "Package" || (cat === "all" && hasQ))) {
       const pkgIntent = tokens.some((t) => PKG_INTENT.has(t));
       for (const p of pkgViews) {
         let score = 0;
@@ -788,11 +959,14 @@
 
   function rowHTML(t, tokens) {
     const on = selection.has(t.id);
-    return `<li class="row${on ? " is-on" : ""}" data-row="${esc(t.id)}">
-      <div class="row-body">
-        <span class="row-cat">${esc(t.code)} · ${esc(catLabel(t.cat))}</span>
+    const durBit = planOf(t) === "outsource" && t.duration
+      ? ` · <span class="row-dur">${esc(t.duration)}</span>`
+      : "";
+    return `<li class="row${on ? " is-on" : ""}">
+      <button class="row-body" type="button" data-row="${esc(t.id)}">
+        <span class="row-cat">${esc(t.code)} · ${esc(catLabel(t.cat))}${durBit}</span>
         <span class="row-name">${highlight(t.name, tokens)}</span>
-      </div>
+      </button>
       <div class="row-side">
         <span class="row-rate">${t.ourRate ? `<span class="rate-tag">MRP</span>` : ""}<span class="row-price">${esc(priceLabel(t))}</span></span>
         <button class="add" type="button" data-add="${esc(t.id)}" aria-pressed="${on}" aria-label="${on ? "Remove" : "Add"} ${esc(t.name)}, ${esc(priceLabel(t))}">
@@ -817,17 +991,18 @@
     const tokens = searchTokens();
 
     const isPkgCat = state.cat === "Package";
+    const planPrefix = `${PLAN_LABEL[state.plan]} · `;
     if (isPkgCat) {
-      resKicker.textContent = "Packages";
+      resKicker.textContent = `${planPrefix}Packages`;
       resTitle.textContent = "Health packages";
     } else if (state.cat !== "all") {
-      resKicker.textContent = hasQ ? "Filtered search" : "Category";
+      resKicker.textContent = `${planPrefix}${hasQ ? "Filtered search" : "Category"}`;
       resTitle.textContent = hasQ ? state.q : catLabel(state.cat);
     } else if (hasQ) {
-      resKicker.textContent = "Search";
+      resKicker.textContent = `${planPrefix}Search`;
       resTitle.textContent = state.q;
     } else {
-      resKicker.textContent = "Rate list";
+      resKicker.textContent = `${planPrefix}Rate list`;
       resTitle.textContent = "All tests";
     }
 
@@ -854,6 +1029,12 @@
       emptyTerm.textContent = state.q || catLabel(state.cat);
       emptyChips.innerHTML = ["CBC", "Thyroid", "Vitamin D", "Fever", "Sugar", "Urine"]
         .map((s) => `<button class="chip" type="button" data-sugg="${esc(s)}">${esc(s)}</button>`).join("");
+      const other = otherPlanMatches();
+      emptyOther.hidden = !other.count;
+      emptyOther.textContent = `Show ${other.count} in ${PLAN_LABEL[other.plan]}`;
+      emptyOther.dataset.otherPlan = other.plan;
+    } else {
+      emptyOther.hidden = true;
     }
 
     sortSel.value = state.sort;
@@ -918,6 +1099,7 @@
     paintTray();
     updatePkgAdd();
     if (listSheet.open) renderList();
+    if (testSheet.open) syncTestSheet();
   }
 
   function haptic() {
@@ -961,21 +1143,56 @@
 
   // ---------- List sheet ----------
 
+  function planGroups() {
+    const groups = { inhouse: [], outsource: [] };
+    for (const id of selection) {
+      const item = byId.get(id);
+      if (item) groups[planOf(item)].push(item);
+    }
+    return groups;
+  }
+
+  function groupSum(items) {
+    return items.reduce((sum, item) => sum + (Number(item.price) || 0), 0);
+  }
+
+  function groupPlus(items) {
+    return items.some((item) => item.note) ? "+" : "";
+  }
+
   function renderList() {
     const { count, noted } = totalInfo();
     if (!count) return;
-    listSub.textContent = `${count} ${count === 1 ? "item" : "items"} · listed rates`;
-    listItems.innerHTML = [...selection].map((id) => {
-      const item = byId.get(id);
-      if (!item) return "";
-      return `<li>
-        <span class="picked-name">${esc(item.name)}<small>${esc(item.kind === "package" ? "Health package" : item.code + " · " + catLabel(item.cat))}</small></span>
-        <span class="picked-price">${item.ourRate ? `<span class="rate-tag">MRP</span>` : ""}${esc(priceLabel(item))}</span>
-        <button class="remove" type="button" data-remove="${esc(id)}" aria-label="Remove ${esc(item.name)}">
-          <svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg>
-        </button>
+    const groups = planGroups();
+    const countText = [
+      groups.inhouse.length ? `${groups.inhouse.length} in-house` : "",
+      groups.outsource.length ? `${groups.outsource.length} outsource` : "",
+    ].filter(Boolean).join(" · ");
+    listSub.textContent = `${count} ${count === 1 ? "item" : "items"}${countText ? ` · ${countText}` : ""}`;
+
+    listItems.innerHTML = ["inhouse", "outsource"].map((plan) => {
+      const items = groups[plan];
+      if (!items.length) return "";
+      const head = `<li class="picked-head">
+        <span>${PLAN_LABEL[plan]}</span>
+        <span>${items.length} · ${money(groupSum(items))}${groupPlus(items)}</span>
       </li>`;
+      const rows = items.map((item) => {
+        const detail = item.kind === "package"
+          ? "Health package"
+          : [item.code, catLabel(item.cat), item.duration ? `report ${item.duration}` : ""]
+              .filter(Boolean).join(" · ");
+        return `<li>
+          <span class="picked-name">${esc(item.name)}<small>${esc(detail)}</small></span>
+          <span class="picked-price">${item.ourRate ? `<span class="rate-tag">MRP</span>` : ""}${esc(priceLabel(item))}</span>
+          <button class="remove" type="button" data-remove="${esc(item.id)}" aria-label="Remove ${esc(item.name)}">
+            <svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg>
+          </button>
+        </li>`;
+      }).join("");
+      return head + rows;
     }).join("");
+
     listTotal.textContent = totalText();
     if (noted.length) {
       listFine.textContent = noted
@@ -994,10 +1211,14 @@
   }
 
   function listText() {
-    const lines = [`${LAB_INFO.name} — Udumalpet`, `My test list (${selection.size})`, ""];
-    for (const id of selection) {
-      const item = byId.get(id);
-      if (item) lines.push(`• ${item.name} — ${priceLabel(item)}`);
+    const groups = planGroups();
+    const lines = [`${LAB_INFO.name} — Udumalpet`, `My test list (${selection.size})`];
+    for (const plan of ["inhouse", "outsource"]) {
+      const items = groups[plan];
+      if (!items.length) continue;
+      lines.push("", `${PLAN_LABEL[plan]}`);
+      for (const item of items) lines.push(`• ${item.name} — ${priceLabel(item)}`);
+      lines.push(`${PLAN_LABEL[plan]} subtotal: ${money(groupSum(items))}${groupPlus(items)}`);
     }
     lines.push("", `Total: ${totalText()}`);
     if (LAB_INFO.phones?.length) lines.push(`Lab: ${LAB_INFO.phones.join(" / ")}`);
@@ -1115,6 +1336,60 @@
       : `Add to list · ${priceLabel(p)}`;
     pkgAdd.setAttribute("aria-label", on ? `Remove ${p.name} from your list` : `Add ${p.name} to your list, ${priceLabel(p)}`);
     pkgAdd.setAttribute("aria-pressed", String(on));
+  }
+
+  function formatReportTime(dur) {
+    const d = String(dur || "").trim();
+    if (!d) return "";
+    if (/^same day$/i.test(d)) return "Same-day report";
+    if (/^(after|within)\b/i.test(d)) return `Report ${d.charAt(0).toLowerCase() + d.slice(1)}`;
+    if (/^\d+\s+(?:or\s+\d+\s+)?(?:hour|hours|day|days|week|weeks|month|months)\b/i.test(d)) return `Report in ${d}`;
+    return `Report: ${d}`;
+  }
+
+  function testFactRows(t) {
+    const rows = [
+      ["Rate plan", planOf(t) === "outsource" ? "Outsource · partner lab" : "In-house · our lab"],
+      ["Sample", t.sample],
+      ["Method", t.method],
+      ["Volume", t.volume],
+      ["Lab schedule", t.schedule],
+    ];
+    return rows
+      .filter(([, v]) => v && String(v).trim() && String(v).trim() !== "-")
+      .map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`)
+      .join("");
+  }
+
+  function syncTestSheet() {
+    if (!state.testId) return;
+    const t = byId.get(state.testId);
+    if (!t) return;
+    const on = selection.has(t.id);
+    testAdd.classList.toggle("btn-ghost", on);
+    testAdd.classList.toggle("btn-primary", !on);
+    testAdd.textContent = on ? "Remove from list" : `Add to list · ${priceLabel(t)}`;
+    testAdd.setAttribute("aria-pressed", String(on));
+  }
+
+  function openTest(id) {
+    const t = byId.get(id);
+    if (!t || t.kind === "package") return;
+    state.testId = id;
+    testKicker.textContent = `${PLAN_LABEL[planOf(t)]} · ${catLabel(t.cat)}`;
+    testTitle.textContent = t.name;
+    testMeta.innerHTML = `${esc(t.code)} · ${esc(catLabel(t.cat))}${t.ourRate ? ` <span class="rate-tag">MRP</span>` : ""}`;
+    testPrice.textContent = priceLabel(t);
+    testOld.hidden = t.oldPrice == null;
+    testOld.textContent = t.oldPrice == null ? "" : `Earlier rate ${money(t.oldPrice)} · updated to the 2023 MRP.`;
+    const hasDur = planOf(t) === "outsource" && t.duration;
+    testDur.hidden = !hasDur;
+    testDurText.textContent = hasDur ? formatReportTime(t.duration) : "";
+    testFacts.innerHTML = testFactRows(t);
+    testNote.hidden = !t.note;
+    testNote.textContent = t.note ? `Price note: ${t.note}.` : "";
+    syncTestSheet();
+    openSheet(testSheet);
   }
 
   // ---------- Sheets, history, drag ----------
@@ -1252,11 +1527,19 @@
     tab: "tests",
     mode: "list", // "list" | "testForm" | "pkgForm"
     q: "",
+    plan: "all",
     pendingImport: null,
   };
 
   const ftId = $("#ftId");
   const ftName = $("#ftName");
+  const ftPlan = $("#ftPlan");
+  const ftOutFields = $("#ftOutFields");
+  const ftDuration = $("#ftDuration");
+  const ftSample = $("#ftSample");
+  const ftMethod = $("#ftMethod");
+  const ftVolume = $("#ftVolume");
+  const ftSchedule = $("#ftSchedule");
   const ftCat = $("#ftCat");
   const ftCustomCatWrap = $("#ftCustomCatWrap");
   const ftCustomCat = $("#ftCustomCat");
@@ -1332,22 +1615,26 @@
   }
 
   function renderManageStatus() {
-    manageStatus.textContent = hasCustomEdits
-      ? `Custom edits saved locally · ${TEST_COUNT} tests · ${PKG_COUNT} packages`
-      : `Using pre-set lab rates · ${TEST_COUNT} tests · ${PKG_COUNT} packages`;
+    const plans = `${PLAN_COUNTS.inhouse} in-house + ${PLAN_COUNTS.outsource} outsource`;
+    manageStatus.textContent = `${hasCustomEdits ? "Custom edits saved locally" : "Using pre-set lab rates"} · ${TESTS.length} tests (${plans}) · ${PKG_COUNT} packages`;
   }
 
   function renderManageTests() {
     const qn = norm(mState.q);
     const tokens = qn ? qn.split(" ").filter(Boolean) : [];
-    const list = TESTS.filter((t) => {
+    const inScope = mState.plan === "all" ? TESTS : TESTS.filter((t) => planOf(t) === mState.plan);
+    const list = inScope.filter((t) => {
       if (!tokens.length) return true;
-      const hay = norm(`${t.name} ${t.cat} ${t.code} ${t.kw || ""}`);
+      const hay = norm(`${t.name} ${t.cat} ${t.code} ${t.kw || ""} ${t.duration || ""}`);
       return tokens.every((tk) => hay.includes(tk));
     });
+    const scope = mState.plan === "all" ? "tests" : `${PLAN_LABEL[mState.plan].toLowerCase()} tests`;
     mTestCount.textContent = tokens.length
-      ? `Showing ${list.length} of ${TESTS.length} tests`
-      : `${TESTS.length} tests`;
+      ? `Showing ${list.length} of ${inScope.length} ${scope}`
+      : `${list.length} ${scope}`;
+    $$("#mPlanSeg [data-mplan]").forEach((b) => {
+      b.setAttribute("aria-pressed", String(b.dataset.mplan === mState.plan));
+    });
 
     if (!list.length) {
       mTestList.innerHTML = `<li class="m-empty">No matching tests. Tap "+ Add test" to create one.</li>`;
@@ -1356,7 +1643,7 @@
 
     mTestList.innerHTML = list.map((t) => `<li class="m-item">
       <div class="m-item-body">
-        <div class="m-item-meta"><span>${esc(t.code)} · ${esc(catLabel(t.cat))}</span>${t.ourRate ? `<span class="m-badge m-badge--mrp">MRP</span>` : ""}${testStatusBadge(t)}</div>
+        <div class="m-item-meta"><span>${esc(t.code)} · ${esc(catLabel(t.cat))}</span>${planOf(t) === "outsource" ? `<span class="m-badge m-badge--out">Outsource</span>` : ""}${t.ourRate ? `<span class="m-badge m-badge--mrp">MRP</span>` : ""}${testStatusBadge(t)}</div>
         <div class="m-item-name">${esc(t.name)}</div>
       </div>
       <span class="m-item-price">${esc(priceLabel(t))}</span>
@@ -1435,7 +1722,7 @@
   }
 
   function populateCategorySelect(selectedCat) {
-    const cats = [...new Set([...CAT_ORDER, ...getActiveCats()])];
+    const cats = [...new Set([...CAT_ORDER, ...TESTS.map((t) => t.cat)])];
     ftCat.innerHTML = [
       ...cats.map((c) => `<option value="${esc(c)}">${esc(catLabel(c))}</option>`),
       `<option value="__custom__">+ Custom category...</option>`,
@@ -1463,6 +1750,14 @@
     ftId.value = existing ? existing.id : "";
     ftName.value = existing ? existing.name : "";
     ftPrice.value = existing ? String(existing.price) : "";
+    const plan = existing ? planOf(existing) : (mState.plan === "outsource" ? "outsource" : "inhouse");
+    ftPlan.value = plan;
+    ftOutFields.hidden = plan !== "outsource";
+    ftDuration.value = existing?.duration || "";
+    ftSample.value = existing?.sample || "";
+    ftMethod.value = existing?.method || "";
+    ftVolume.value = existing?.volume || "";
+    ftSchedule.value = existing?.schedule || "";
     if (ftOldPrice) {
       const hasOld = existing?.oldPrice != null;
       ftOldPrice.hidden = !hasOld;
@@ -1535,16 +1830,37 @@
     const note = ftNote.value.trim() || null;
     const kw = ftKw.value.trim();
     const editId = ftId.value;
+    const plan = ftPlan.value === "outsource" ? "outsource" : "inhouse";
     const code = codeForCat(cat);
+    const existing = editId ? TESTS.find((t) => t.id === editId) : null;
+    const id = existing ? existing.id : uniqueIdFor(name, [...TESTS, ...PACKAGES]);
 
-    if (editId) {
+    const item = sanitizeTest({
+      ...(existing || { id }),
+      id,
+      name,
+      cat,
+      code,
+      price,
+      note,
+      kw,
+      plan: plan === "outsource" ? "outsource" : undefined,
+      ...(plan === "outsource"
+        ? {
+            duration: ftDuration.value.trim(),
+            sample: ftSample.value.trim(),
+            method: ftMethod.value.trim(),
+            volume: ftVolume.value.trim(),
+            schedule: ftSchedule.value.trim(),
+          }
+        : {}),
+    });
+
+    if (existing) {
       const idx = TESTS.findIndex((t) => t.id === editId);
-      if (idx >= 0) {
-        TESTS[idx] = { ...TESTS[idx], name, cat, code, price, note, kw };
-      }
+      if (idx >= 0) TESTS[idx] = item;
     } else {
-      const id = uniqueIdFor(name, [...TESTS, ...PACKAGES]);
-      TESTS.unshift({ id, name, cat, code, price, note, kw });
+      TESTS.unshift(item);
       mState.q = "";
       mSearch.value = "";
     }
@@ -1555,6 +1871,10 @@
     mState.tab = "tests";
     syncManageView();
     showToast(`Saved ${name} — ${money(price)}${note ? "+" : ""}`);
+  });
+
+  ftPlan.addEventListener("change", () => {
+    ftOutFields.hidden = ftPlan.value !== "outsource";
   });
 
   ftDeleteBtn.addEventListener("click", () => {
@@ -1700,9 +2020,16 @@
   }
 
   function exportCsvText() {
-    const header = ["Name", "Category", "Price", "Note", "Keywords"].join(",");
+    const header = [
+      "Name", "Category", "Plan", "Price", "Report time",
+      "Sample", "Method", "Volume", "Schedule", "Note", "Keywords",
+    ].join(",");
     const rows = TESTS.map((t) =>
-      [t.name, t.cat, t.price, t.note || "", t.kw || ""].map(csvEsc).join(",")
+      [
+        t.name, t.cat, PLAN_LABEL[planOf(t)], t.price, t.duration || "",
+        t.sample || "", t.method || "", t.volume || "", t.schedule || "",
+        t.note || "", t.kw || "",
+      ].map(csvEsc).join(",")
     );
     return [header, ...rows].join("\n");
   }
@@ -1760,6 +2087,8 @@
     return rows;
   }
 
+  const explicitPlanItems = new WeakSet();
+
   function parseImportText(raw) {
     const text = String(raw || "").trim();
     if (!text) throw new Error("Empty input");
@@ -1772,6 +2101,7 @@
       const usedT = new Set();
       const usedP = new Set();
       const tests = rawTests.map((t) => sanitizeTest(t, usedT)).filter(Boolean);
+      for (const item of tests) explicitPlanItems.add(item);
       const packages = rawPkgs ? rawPkgs.map((p) => sanitizePackage(p, usedP)).filter(Boolean) : null;
       if (!tests.length && (!packages || !packages.length) && !rawLab) {
         throw new Error("No tests or packages found in JSON");
@@ -1782,23 +2112,30 @@
     const rows = parseCsvRows(text);
     if (!rows.length) throw new Error("No rows found");
     let start = 0;
-    let colIdx = { name: 0, cat: 1, price: 2, note: 3, kw: 4 };
+    let colIdx = { name: 0, cat: 1, price: 2, note: 3, kw: 4, plan: -1, duration: -1, sample: -1, method: -1, volume: -1, schedule: -1 };
     const head = rows[0].map((c) => c.toLowerCase());
     if (head.some((h) => ["name", "test", "price", "amount", "rate", "category", "cat"].includes(h))) {
       start = 1;
       colIdx = {
         name: head.findIndex((h) => h === "name" || h === "test" || h === "test name"),
         cat: head.findIndex((h) => h === "cat" || h === "category"),
-        price: head.findIndex((h) => h === "price" || h === "amount" || h === "amout" || h === "rate"),
+        price: head.findIndex((h) => h === "price" || h === "amount" || h === "amout" || h === "rate" || h === "mrp"),
         note: head.findIndex((h) => h === "note" || h === "notes"),
         kw: head.findIndex((h) => h === "kw" || h === "keywords"),
+        plan: head.findIndex((h) => h === "plan" || h === "rate plan"),
+        duration: head.findIndex((h) => h === "report time" || h === "report" || h === "duration" || h === "tat"),
+        sample: head.findIndex((h) => h === "sample" || h === "specimen"),
+        method: head.findIndex((h) => h === "method"),
+        volume: head.findIndex((h) => h === "volume" || h === "quantity"),
+        schedule: head.findIndex((h) => h === "schedule" || h === "lab schedule"),
       };
       if (colIdx.name < 0) colIdx.name = 0;
       if (colIdx.price < 0) colIdx.price = head.length >= 3 ? 2 : 1;
     } else if (rows[0].length === 2) {
-      colIdx = { name: 0, cat: -1, price: 1, note: -1, kw: -1 };
+      colIdx = { name: 0, cat: -1, price: 1, note: -1, kw: -1, plan: -1, duration: -1, sample: -1, method: -1, volume: -1, schedule: -1 };
     }
 
+    const cell = (r, key) => (colIdx[key] >= 0 && r[colIdx[key]] ? r[colIdx[key]] : "");
     const used = new Set();
     const tests = [];
     for (let i = start; i < rows.length; i++) {
@@ -1806,11 +2143,25 @@
       const name = r[colIdx.name] || "";
       const rawPrice = String(r[colIdx.price] || "").replace(/[^0-9.]/g, "");
       if (!name || !rawPrice) continue;
-      const cat = colIdx.cat >= 0 && r[colIdx.cat] ? r[colIdx.cat] : "Special test";
-      const note = colIdx.note >= 0 && r[colIdx.note] ? r[colIdx.note] : null;
-      const kw = colIdx.kw >= 0 && r[colIdx.kw] ? r[colIdx.kw] : "";
-      const item = sanitizeTest({ name, cat, price: Number(rawPrice), note, kw }, used);
-      if (item) tests.push(item);
+      const cat = cell(r, "cat") || "Special test";
+      const note = cell(r, "note") || null;
+      const kw = cell(r, "kw");
+      const duration = cell(r, "duration");
+      const sample = cell(r, "sample");
+      const method = cell(r, "method");
+      const volume = cell(r, "volume");
+      const schedule = cell(r, "schedule");
+      const planRaw = cell(r, "plan").toLowerCase();
+      const hasOutFields = [duration, sample, method, volume, schedule].some(Boolean);
+      const isOutsource = planRaw.includes("out") || (!planRaw && hasOutFields);
+      const item = sanitizeTest({
+        name, cat, price: Number(rawPrice), note, kw,
+        ...(isOutsource ? { plan: "outsource", duration, sample, method, volume, schedule } : {}),
+      }, used);
+      if (item) {
+        if (planRaw || hasOutFields) explicitPlanItems.add(item);
+        tests.push(item);
+      }
     }
     if (!tests.length) throw new Error("No valid rows found in CSV");
     return { tests, packages: null, lab: null };
@@ -1824,11 +2175,19 @@
     } else {
       if (parsed.tests?.length) {
         const byKey = new Map(TESTS.map((t, idx) => [t.id, idx]));
+        const byPlanName = new Map(TESTS.map((t, idx) => [`${planOf(t)}|${norm(t.name)}`, idx]));
         const byNormName = new Map(TESTS.map((t, idx) => [norm(t.name), idx]));
         for (const t of parsed.tests) {
-          const hit = byKey.has(t.id) ? byKey.get(t.id) : byNormName.get(norm(t.name));
-          if (hit !== undefined) TESTS[hit] = { ...TESTS[hit], ...t, id: TESTS[hit].id };
-          else TESTS.push({ ...t, id: uniqueIdFor(t.name, [...TESTS, ...PACKAGES]) });
+          const hit = byKey.has(t.id)
+            ? byKey.get(t.id)
+            : (byPlanName.get(`${planOf(t)}|${norm(t.name)}`) ?? byNormName.get(norm(t.name)));
+          if (hit !== undefined) {
+            const nextPlan = explicitPlanItems.has(t) ? planOf(t) : planOf(TESTS[hit]);
+            const merged = sanitizeTest({ ...TESTS[hit], ...t, plan: nextPlan, id: TESTS[hit].id });
+            if (merged) TESTS[hit] = merged;
+          } else {
+            TESTS.push({ ...t, id: uniqueIdFor(t.name, [...TESTS, ...PACKAGES]) });
+          }
         }
       }
       if (parsed.packages?.length) {
@@ -1914,6 +2273,12 @@
 
   mSearch.addEventListener("input", () => {
     mState.q = mSearch.value;
+    renderManageTests();
+  });
+  $("#mPlanSeg").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-mplan]");
+    if (!b) return;
+    mState.plan = b.dataset.mplan;
     renderManageTests();
   });
   $("#mAddTestBtn").addEventListener("click", () => openTestEditor(null));
@@ -2143,6 +2508,18 @@
       return;
     }
 
+    const row = e.target.closest("[data-row]");
+    if (row) {
+      openTest(row.dataset.row);
+      return;
+    }
+
+    const planBtn = e.target.closest("[data-plan]");
+    if (planBtn) {
+      setPlan(planBtn.dataset.plan);
+      return;
+    }
+
     const pkg = e.target.closest("[data-pkg]");
     if (pkg) {
       openPkg(pkg.dataset.pkg);
@@ -2197,6 +2574,11 @@
     renderResults({ top: true });
   });
 
+  emptyOther.addEventListener("click", () => {
+    const other = emptyOther.dataset.otherPlan === "outsource" ? "outsource" : "inhouse";
+    setPlan(other, { resetCat: true });
+  });
+
   $("#clearRecents").addEventListener("click", clearRecents);
 
   pkgAdd.addEventListener("click", () => {
@@ -2204,11 +2586,23 @@
     toggle(state.pkgId);
   });
 
+  testAdd.addEventListener("click", () => {
+    if (!state.testId) return;
+    toggle(state.testId);
+  });
+
   pkgEditBtn?.addEventListener("click", () => {
     if (!state.pkgId) return;
     const id = state.pkgId;
     openManage("packages");
     openPkgEditor(id);
+  });
+
+  testEditBtn?.addEventListener("click", () => {
+    if (!state.testId) return;
+    const id = state.testId;
+    openManage("tests");
+    openTestEditor(id);
   });
 
   shareListBtn.addEventListener("click", shareList);

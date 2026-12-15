@@ -10,6 +10,7 @@ const entries = [
   "styles.css",
   "app.js",
   "data.js",
+  "outsource.js",
   "manifest.webmanifest",
   "sw.js",
   "assets",

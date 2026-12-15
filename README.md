@@ -1,10 +1,11 @@
 # Live Life Lab Rates
 
-A mobile-first rate list for **Live Life Health Care Lab, Udumalpet**. Search 122 tests
-and 7 health packages, add what you need, keep a running total, and share the list. 69
-rates have been revised to the lab's 2023 MRP and are tagged **MRP**. It is
-also an installable PWA that works offline, so it can be packaged for Android without
-installing the Android SDK.
+A mobile-first rate list for **Live Life Health Care Lab, Udumalpet**. Switch between
+**In-house** (122 lab tests and 7 health packages) and **Outsource** (672 partner-lab
+tests with report times, sample, method, volume, and schedule), add what you need, keep a
+running total, and share the list. 69 in-house rates have been revised to the lab's 2023
+MRP and are tagged **MRP**. It is also an installable PWA that works offline, so it can
+be packaged for Android without installing the Android SDK.
 
 The project is plain HTML, CSS and JavaScript — no build step, no server, no accounts.
 
@@ -21,8 +22,10 @@ Open <http://localhost:8080>. A local server is needed for the service worker; o
 
 ## What is in the app
 
-- **Search** across test names, categories, package contents, and common synonyms (`sugar` finds glucose,
-  `kidney` finds creatinine and urea, `cbc` finds the haemogram).
+- **In-house & Outsource plans**: Switch between the lab's own 122 in-house tests (plus
+  7 packages) and 672 outsource tests with report times, sample, method, volume, and schedule.
+- **Search** across test names, categories, package contents, outsource details, and common
+  synonyms (`sugar` finds glucose, `kidney` finds creatinine and urea, `cbc` finds the haemogram).
 - **MRP tag** on the 69 tests repriced from the 2023 master list; the edit sheet shows the earlier rate.
 - **Filters** by category and sort by name or price.
 - **Health packages** open a sheet with every included group and parameter.
@@ -105,6 +108,13 @@ intend to rebuild the whole file.
 
 Then bump `VERSION` in `sw.js` so installed copies fetch the new data.
 
+For the **Outsource** plan (`outsource.js`), edit `scripts/build-outsource.py` (which parses
+`data/pricelist-2023.json`) and regenerate it:
+
+```powershell
+python scripts/build-outsource.py
+```
+
 Prices are the lab's list, not estimates. Do not change a rate without the lab's word.
 
 ## Files
@@ -112,8 +122,10 @@ Prices are the lab's list, not estimates. Do not change a rate without the lab's
 ```
 index.html              app shell, home, results, sheets, rate manager
 styles.css              tokens, layout, components, dark theme, motion
-data.js                 pre-set tests, packages, and lab info (window.LAB_DATA)
-app.js                  search, filters, selection, rate manager, import/export
+data.js                 pre-set in-house tests, packages, and lab info (window.LAB_DATA)
+outsource.js            generated outsource tests with report times (window.OUTSOURCE_DATA)
+data/pricelist-2023.json parsed 2023 master price list source rows
+app.js                  search, filters, plans, selection, rate manager, import/export
 manifest.webmanifest    install metadata, shortcuts, screenshots
 sw.js                   offline cache
 electron/main.js        Electron desktop wrapper
@@ -122,7 +134,7 @@ android/                Capacitor Android project
 .github/workflows/      GitHub Actions Android APK builder
 assets/fonts/           Anek Tamil (Latin + Tamil), IBM Plex Mono (400/500)
 icons/                  app icon, screenshots, share card, render sources
-scripts/                extract-data.mjs, prepare-web.mjs, build-apk.mjs
+scripts/                extract-data.mjs, build-outsource.py, prepare-web.mjs, build-apk.mjs
 ```
 
 ## Design notes

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Live Life Lab Rates — Udumalpet</title>
-<meta name="description" content="The complete rate list of Live Life Health Care Lab, Udumalpet. Search 122 lab tests and 7 health packages, add what you need, and see the total.">
+<meta name="description" content="The complete rate list of Live Life Health Care Lab, Udumalpet. 122 in-house tests, 672 outsource tests with report times, and 7 health packages — search, add what you need, see the total.">
 <meta name="theme-color" content="#0B2C21">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Live Life Lab Rates — Udumalpet">
-<meta property="og:description" content="122 lab tests and 7 health packages, at the rates the lab charges. Search, add and total your list.">
+<meta property="og:description" content="In-house and outsource lab rates with report times. Search, add and total your list.">
 <meta property="og:image" content="icons/share.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -99,13 +99,35 @@
       <section class="hero">
         <p class="eyebrow">Rate list <span class="sep">·</span> Udumalpet</p>
         <h1>Lab test rates,<br>in the open.</h1>
-        <p class="lede">The full price list from Live Life Health Care Lab — <span data-fact="tests">122</span> tests and <span data-fact="packages">7</span> health packages.</p>
-        <dl class="stats" aria-label="At a glance">
+        <p class="lede">The full price list from Live Life Health Care Lab — <span data-fact="tests">122</span> tests in this plan<span id="heroPkgBit"> and <span data-fact="packages">7</span> health packages</span>.</p>
+        <dl class="stats" id="heroStats" aria-label="At a glance">
           <div><dt>Tests</dt><dd data-fact="tests">122</dd></div>
-          <div><dt>Packages</dt><dd data-fact="packages">7</dd></div>
+          <div id="heroPkgStat"><dt>Packages</dt><dd data-fact="packages">7</dd></div>
           <div><dt>Lowest rate</dt><dd data-fact="from">₹20</dd></div>
         </dl>
         <div class="tickline" aria-hidden="true"><span class="ticks"></span><span class="ticklabel">Live Life · Udumalpet · Rate list</span></div>
+      </section>
+
+      <section class="sec" aria-labelledby="planHead">
+        <div class="sec-head">
+          <h2 id="planHead">Rate plans</h2>
+          <span class="plan-hint">Tap to switch</span>
+        </div>
+        <p class="sec-sub">In-house tests are done in our own lab. Outsource tests go to partner labs, so they carry their own rate and a report time.</p>
+        <div class="plan-grid" id="planGrid">
+          <button class="plan-card" type="button" data-plan="inhouse" aria-pressed="true">
+            <span class="plan-kicker">Plan A</span>
+            <span class="plan-name">In-house</span>
+            <span class="plan-count"><b data-plan-count="inhouse">122</b> tests</span>
+            <span class="plan-foot">Done in our lab · 7 packages</span>
+          </button>
+          <button class="plan-card" type="button" data-plan="outsource" aria-pressed="false">
+            <span class="plan-kicker">Plan B</span>
+            <span class="plan-name">Outsource</span>
+            <span class="plan-count"><b data-plan-count="outsource">672</b> tests</span>
+            <span class="plan-foot">Partner labs · report time shown</span>
+          </button>
+        </div>
       </section>
 
       <section class="sec" id="recentsSec" hidden>
@@ -116,7 +138,7 @@
         <div class="chip-row" id="recentChips"></div>
       </section>
 
-      <section class="sec" aria-labelledby="pkgHead">
+      <section class="sec" id="pkgSec" aria-labelledby="pkgHead">
         <div class="sec-head">
           <h2 id="pkgHead">Health packages</h2>
           <button class="text-btn link-arrow" type="button" data-cat="Package">All <span data-fact="packages">7</span> <svg class="ico" aria-hidden="true"><use href="#i-chev"/></svg></button>
@@ -143,7 +165,7 @@
         </button>
       </section>
 
-      <section class="note" aria-labelledby="noteHead">
+      <section class="note" id="pkgNote" aria-labelledby="noteHead">
         <span class="note-ico" aria-hidden="true"><svg class="ico"><use href="#i-clock"/></svg></span>
         <div>
           <h2 id="noteHead">Fasting for packages</h2>
@@ -184,6 +206,11 @@
           <button class="text-btn" id="resClear" type="button" hidden>Clear</button>
         </div>
 
+        <div class="seg seg--2 plan-seg" id="resPlanSeg" role="group" aria-label="Rate plan">
+          <button type="button" data-plan="inhouse" aria-pressed="true">In-house</button>
+          <button type="button" data-plan="outsource" aria-pressed="false">Outsource</button>
+        </div>
+
         <div class="chip-row" id="catChips" aria-label="Filter by category"></div>
 
         <div class="listbar">
@@ -209,6 +236,7 @@
         <h2>Nothing for “<span id="emptyTerm"></span>”.</h2>
         <p>Try a shorter name, the test’s short form, or one of these.</p>
         <div class="chip-row" id="emptyChips"></div>
+        <button class="btn btn-ghost btn-sm" id="emptyOther" type="button" hidden></button>
         <button class="btn btn-primary btn-sm" id="emptyAll" type="button">Show all tests</button>
       </div>
     </div>
@@ -298,6 +326,43 @@
   </div>
 </dialog>
 
+<!-- TEST DETAILS -->
+<dialog class="sheet" id="testSheet" aria-labelledby="testTitle">
+  <div class="sheet-inner">
+    <div class="grab" aria-hidden="true"><span></span></div>
+    <div class="sheet-head">
+      <div>
+        <p class="eyebrow" id="testKicker">Test</p>
+        <h2 id="testTitle">Test</h2>
+      </div>
+      <div class="sheet-head-actions">
+        <button class="icon-btn" id="testEditBtn" type="button" aria-label="Edit test" title="Edit test">
+          <svg class="ico" aria-hidden="true"><use href="#i-edit"/></svg>
+        </button>
+        <button class="icon-btn sheet-close" type="button" data-close aria-label="Close test details">
+          <svg class="ico" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="sheet-scroll">
+      <div class="pkg-price-row">
+        <span class="pkg-meta" id="testMeta"></span>
+        <span class="pkg-price" id="testPrice">₹0</span>
+      </div>
+      <p class="m-old" id="testOld" hidden></p>
+      <p class="test-dur" id="testDur" hidden>
+        <svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>
+        <span id="testDurText"></span>
+      </p>
+      <dl class="test-facts" id="testFacts"></dl>
+      <p class="fine" id="testNote" hidden></p>
+    </div>
+    <div class="sheet-foot">
+      <button class="btn btn-primary" id="testAdd" type="button">Add to list</button>
+    </div>
+  </div>
+</dialog>
+
 <!-- ABOUT -->
 <dialog class="sheet" id="aboutSheet" aria-labelledby="aboutTitle">
   <div class="sheet-inner">
@@ -312,7 +377,7 @@
       </button>
     </div>
     <div class="sheet-scroll">
-      <p class="about-p">This is the rate list of <span id="aboutLabName">Live Life Health Care Lab</span>, Udumalpet: <b><span data-fact="tests">122</span> individual tests</b> and <b><span data-fact="packages">7</span> health packages</b>. Prices are in rupees and follow the lab’s printed list. If something has changed, the rate at the counter applies.</p>
+      <p class="about-p">This is the rate list of <span id="aboutLabName">Live Life Health Care Lab</span>, Udumalpet: <b><span data-fact="in">122</span> in-house tests</b>, <b><span data-fact="out">672</span> outsource tests</b> and <b><span data-fact="packages">7</span> health packages</b>. In-house tests are done in our lab. Outsource tests are sent to partner labs, are priced separately, and show how long the report takes. Prices are in rupees and follow the lab’s printed list. If something has changed, the rate at the counter applies.</p>
       <p class="about-p">Your selected tests and any rate updates are saved on this device and stay available offline.</p>
 
       <div class="about-block" id="aboutLabBlock">
@@ -340,7 +405,7 @@
           <svg class="ico" aria-hidden="true"><use href="#i-share"/></svg> Share this app
         </button>
       </div>
-      <p class="foot-fine">Version 1.1 <span class="sep">·</span> Live Life Health Care Lab, Udumalpet</p>
+      <p class="foot-fine">Version 1.2 <span class="sep">·</span> Live Life Health Care Lab, Udumalpet</p>
     </div>
   </div>
 </dialog>
@@ -385,6 +450,11 @@
             <svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg> Add test
           </button>
         </div>
+        <div class="seg seg--3 m-plan-seg" id="mPlanSeg" role="group" aria-label="Filter tests by plan">
+          <button type="button" data-mplan="all" aria-pressed="true">All</button>
+          <button type="button" data-mplan="inhouse" aria-pressed="false">In-house</button>
+          <button type="button" data-mplan="outsource" aria-pressed="false">Outsource</button>
+        </div>
         <p class="m-hint" id="mTestCount"></p>
         <ul class="m-list" id="mTestList"></ul>
       </div>
@@ -404,7 +474,7 @@
       <div id="mTabBackup" hidden>
         <section class="m-card">
           <h3>Import &amp; Export rates</h3>
-          <p class="m-card-sub">Back up your rates or bulk-update from a JSON or CSV file (`Name,Category,Price,Note,Keywords`).</p>
+          <p class="m-card-sub">Back up your rates or bulk-update from a JSON or CSV file. CSV columns: <code>Name,Category,Plan,Price,Report time,Sample,Method,Volume,Schedule,Note,Keywords</code>.</p>
           <div class="m-btn-grid">
             <button class="btn btn-ghost btn-sm" id="exportJsonBtn" type="button">
               <svg class="ico" aria-hidden="true"><use href="#i-download"/></svg> Export JSON
@@ -422,7 +492,7 @@
           </div>
           <details class="m-paste-box">
             <summary>Or paste JSON / CSV data directly</summary>
-            <textarea id="importPasteText" rows="5" placeholder="Paste JSON export or CSV lines:&#10;CBC,Haematology,300&#10;Thyroid Profile,Thyroid,480"></textarea>
+            <textarea id="importPasteText" rows="5" placeholder="Paste JSON export or CSV lines:&#10;CBC,Haematology,In-house,300&#10;Testosterone,Hormones,Outsource,600,4 days,Serum,CLIA,2ml,Daily"></textarea>
             <div class="m-paste-actions">
               <label class="m-check"><input type="checkbox" id="importReplaceChk"> Replace existing list (unchecked = merge/update)</label>
               <button class="btn btn-primary btn-sm" id="importPasteBtn" type="button">Apply pasted data</button>
@@ -484,6 +554,39 @@
           <span>Test name</span>
           <input id="ftName" type="text" required placeholder="e.g. HbA1C">
         </label>
+        <label class="m-field">
+          <span>Rate plan</span>
+          <select id="ftPlan">
+            <option value="inhouse">In-house — done in our lab</option>
+            <option value="outsource">Outsource — partner lab</option>
+          </select>
+        </label>
+        <div id="ftOutFields" hidden>
+          <div class="m-row-2">
+            <label class="m-field">
+              <span>Report time</span>
+              <input id="ftDuration" type="text" placeholder="e.g. 4 hours">
+            </label>
+            <label class="m-field">
+              <span>Sample</span>
+              <input id="ftSample" type="text" placeholder="e.g. Serum">
+            </label>
+          </div>
+          <div class="m-row-2">
+            <label class="m-field">
+              <span>Method</span>
+              <input id="ftMethod" type="text" placeholder="e.g. CLIA">
+            </label>
+            <label class="m-field">
+              <span>Volume</span>
+              <input id="ftVolume" type="text" placeholder="e.g. 2ml">
+            </label>
+          </div>
+          <label class="m-field">
+            <span>Lab schedule</span>
+            <input id="ftSchedule" type="text" placeholder="e.g. Daily, cutoff 5 pm">
+          </label>
+        </div>
         <div class="m-row-2">
           <label class="m-field">
             <span>Category</span>
@@ -553,6 +656,7 @@
   </div>
 </dialog>
 
+<script src="outsource.js"></script>
 <script src="data.js"></script>
 <script src="app.js"></script>
 </body>
