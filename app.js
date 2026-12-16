@@ -93,7 +93,6 @@
     addressTamil: "14, ஆர்த்தி காம்ப்ளக்ஸ், பஞ்சாப் நேஷனல் வங்கி அருகில், உடுமலை.",
     inCharge: "S. Satheesh Kumar, DMLD., DXT",
     phones: ["9751504558", "9751744558", "8190004558"],
-    homeCollection: true,
   };
 
   const PRESET_LAB = { ...DEFAULT_LAB, ...(PRESET_RAW.lab || {}) };
@@ -215,7 +214,6 @@
       addressTamil: String(src.addressTamil ?? PRESET_LAB.addressTamil).trim(),
       inCharge: String(src.inCharge ?? PRESET_LAB.inCharge).trim(),
       phones,
-      homeCollection: src.homeCollection !== undefined ? Boolean(src.homeCollection) : PRESET_LAB.homeCollection,
     };
   }
 
@@ -444,6 +442,7 @@
     cat: "all",
     sort: "default",
     view: "home",
+    homeTab: "popular",
     pkgId: null,
     testId: null,
     plan: savedPlan === "outsource" ? "outsource" : "inhouse",
@@ -482,15 +481,16 @@
   const pkgRail = $("#pkgRail");
   const quickGrid = $("#quickGrid");
   const catGrid = $("#catGrid");
+  const homeCatBar = $("#homeCatBar");
+  const homeQuickTabs = $("#homeQuickTabs");
+  const homePopularPane = $("#homePopularPane");
+  const homeCatsPane = $("#homeCatsPane");
   const recentsSec = $("#recentsSec");
   const recentChips = $("#recentChips");
 
   const footName = $("#footName");
   const footPlace = $("#footPlace");
-  const footMeta = $("#footMeta");
-  const footPhones = $("#footPhones");
-  const aboutLabName = $("#aboutLabName");
-  const aboutLab = $("#aboutLab");
+  const footAboutBtn = $("#footAboutBtn");
 
   const resKicker = $("#resKicker");
   const resTitle = $("#resTitle");
@@ -527,6 +527,7 @@
   const pkgFast = $("#pkgFast");
   const pkgGroups = $("#pkgGroups");
   const pkgAdd = $("#pkgAdd");
+  const pkgShareBtn = $("#pkgShareBtn");
   const pkgEditBtn = $("#pkgEditBtn");
 
   const testSheet = $("#testSheet");
@@ -540,7 +541,23 @@
   const testFacts = $("#testFacts");
   const testNote = $("#testNote");
   const testAdd = $("#testAdd");
+  const testShareBtn = $("#testShareBtn");
   const testEditBtn = $("#testEditBtn");
+
+  const shareSheet = $("#shareSheet");
+  const shareEyebrow = $("#shareEyebrow");
+  const shareTitle = $("#shareTitle");
+  const shareModeSeg = $("#shareModeSeg");
+  const shareImgWrap = $("#shareImgWrap");
+  const shareImgPreview = $("#shareImgPreview");
+  const shareLoading = $("#shareLoading");
+  const shareTextPreview = $("#shareTextPreview");
+  const sharePhone = $("#sharePhone");
+  const shareWaBtn = $("#shareWaBtn");
+  const shareSmsBtn = $("#shareSmsBtn");
+  const shareMoreBtn = $("#shareMoreBtn");
+  const shareSaveBtn = $("#shareSaveBtn");
+  const shareCopyBtn = $("#shareCopyBtn");
 
   const aboutSheet = $("#aboutSheet");
   const themeSeg = $("#themeSeg");
@@ -570,7 +587,7 @@
   const installBtn = $("#installBtn");
   const installBtn2 = $("#installBtn2");
 
-  const sheets = [listSheet, pkgSheet, testSheet, aboutSheet, manageSheet];
+  const sheets = [listSheet, pkgSheet, testSheet, aboutSheet, manageSheet, shareSheet];
 
   // ---------- Facts & Lab Info ----------
 
@@ -586,44 +603,11 @@
     });
   }
 
-  function phonePillsHTML(phones) {
-    return (phones || [])
-      .map((num) => {
-        const clean = String(num).replace(/[^0-9+]/g, "");
-        return `<a class="phone-pill" href="tel:${esc(clean)}"><svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg>${esc(num)}</a>`;
-      })
-      .join("");
-  }
-
   function applyLabInfo() {
     if (footName) footName.textContent = LAB_INFO.name;
     if (footPlace) {
-      const placeMain = LAB_INFO.address || LAB_INFO.place;
-      footPlace.innerHTML = LAB_INFO.placeTamil
-        ? `${esc(placeMain)} <span class="sep">·</span> <span lang="ta">${esc(LAB_INFO.placeTamil)}</span>`
-        : esc(placeMain);
-    }
-    if (footMeta) {
-      const bits = [];
-      if (LAB_INFO.inCharge) bits.push(LAB_INFO.inCharge);
-      if (LAB_INFO.homeCollection) bits.push("Home collection available");
-      footMeta.textContent = bits.join(" · ");
-      footMeta.hidden = bits.length === 0;
-    }
-    if (footPhones) {
-      footPhones.innerHTML = phonePillsHTML(LAB_INFO.phones);
-      footPhones.hidden = !LAB_INFO.phones?.length;
-    }
-    if (aboutLabName) aboutLabName.textContent = LAB_INFO.name;
-    if (aboutLab) {
-      const lines = [];
-      lines.push(`<strong>${esc(LAB_INFO.name)}</strong>`);
-      if (LAB_INFO.address) lines.push(`<div>${esc(LAB_INFO.address)}</div>`);
-      if (LAB_INFO.addressTamil) lines.push(`<div lang="ta">${esc(LAB_INFO.addressTamil)}</div>`);
-      if (LAB_INFO.inCharge) lines.push(`<div>${esc(LAB_INFO.inCharge)}</div>`);
-      if (LAB_INFO.homeCollection) lines.push(`<div>Home collection available</div>`);
-      if (LAB_INFO.phones?.length) lines.push(`<div class="foot-phones">${phonePillsHTML(LAB_INFO.phones)}</div>`);
-      aboutLab.innerHTML = lines.join("");
+      const placeShort = LAB_INFO.place ? LAB_INFO.place.split(",")[0].trim() : "Udumalpet";
+      footPlace.textContent = `Staff rate tool · ${placeShort}`;
     }
   }
 
@@ -730,14 +714,36 @@
   }
 
   function pkgCardHTML(p, dark) {
-    const mainCount = p.count != null ? p.count : (p.groupCount ? p.groupCount : "Panel");
-    const unitLabel = p.count != null ? p.unit : (p.groupCount ? "groups" : "health panel");
-    return `<button class="pkg-card${dark ? " pkg-card--dark" : ""}" type="button" data-pkg="${esc(p.id)}" aria-label="${esc(p.short)}, ${esc(priceLabel(p))}, ${esc(mainCount)} ${esc(unitLabel)}">
-      <span class="pkg-top"><span>Health package</span><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+    const mainCount = p.count != null ? `${p.count} ${p.unit}` : (p.groupCount ? `${p.groupCount} groups` : "Health panel");
+    return `<button class="pkg-card${dark ? " pkg-card--dark" : ""}" type="button" data-pkg="${esc(p.id)}" aria-label="${esc(p.short)}, ${esc(priceLabel(p))}, ${esc(mainCount)}">
+      <span class="pkg-top"><span>${esc(mainCount)}</span><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></span>
       <span class="pkg-name">${esc(p.short)}</span>
-      <span class="pkg-params"><b>${esc(mainCount)}</b>${esc(unitLabel)}</span>
-      <span class="pkg-foot"><span class="pkg-price">${esc(priceLabel(p))}</span><span class="pkg-open">See inside</span></span>
+      <span class="pkg-foot"><span class="pkg-price">${esc(priceLabel(p))}</span><span class="pkg-open">Details</span></span>
     </button>`;
+  }
+
+  function quickRowHTML(t, label) {
+    const on = selection.has(t.id);
+    return `<li class="quick-row${on ? " is-on" : ""}">
+      <button class="quick-row-body" type="button" data-row="${esc(t.id)}">
+        <span class="quick-row-name">${esc(label || t.name)}</span>
+        <span class="quick-row-price">${esc(priceLabel(t))}</span>
+      </button>
+      <button class="add quick-add" type="button" data-add="${esc(t.id)}" aria-pressed="${on}" aria-label="${on ? "Remove" : "Add"} ${esc(t.name)}, ${esc(priceLabel(t))}">
+        <svg class="ico" aria-hidden="true"><use href="#i-${on ? "check" : "plus"}"/></svg>
+      </button>
+    </li>`;
+  }
+
+  function syncHomeTab() {
+    const showCats = state.homeTab === "cats";
+    if (homePopularPane) homePopularPane.hidden = showCats;
+    if (homeCatsPane) homeCatsPane.hidden = !showCats;
+    $$("#homeQuickTabs [data-htab]").forEach((b) => {
+      const active = b.dataset.htab === state.homeTab;
+      b.setAttribute("aria-pressed", String(active));
+      b.setAttribute("aria-selected", String(active));
+    });
   }
 
   function renderHome() {
@@ -755,21 +761,28 @@
     const railPkgs = [...featuredPkgs, ...restPkgs];
     pkgRail.innerHTML = railPkgs.map((p, i) => pkgCardHTML(p, i === 2)).join("");
 
-    quickGrid.innerHTML = (COMMON[state.plan] || COMMON.inhouse).map(([term, label]) => {
-      const t = findTest(term);
-      if (!t) return "";
-      return `<button class="quick" type="button" data-quick="${esc(t.name)}" aria-label="Search ${esc(t.name)}, ${esc(priceLabel(t))}">
-        <span>${esc(label)}</span><b>${esc(priceLabel(t))}</b>
-      </button>`;
-    }).join("");
+    quickGrid.innerHTML = (COMMON[state.plan] || COMMON.inhouse)
+      .slice(0, 6)
+      .map(([term, label]) => {
+        const t = findTest(term);
+        return t ? quickRowHTML(t, label) : "";
+      })
+      .join("");
 
     const activeCats = getActiveCats();
-    const homeCats = [
+    const orderedCats = [
       ...HOME_CATS.filter((c) => activeCats.includes(c)),
       ...activeCats.filter((c) => !HOME_CATS.includes(c)),
-    ].slice(0, 6);
+    ];
 
-    catGrid.innerHTML = homeCats.map((cat) => {
+    if (homeCatBar) {
+      homeCatBar.innerHTML = orderedCats.map((cat) => {
+        const count = visible.filter((t) => t.cat === cat).length;
+        return `<button class="chip" type="button" data-cat="${esc(cat)}">${esc(catLabel(cat))} <span>${count}</span></button>`;
+      }).join("");
+    }
+
+    catGrid.innerHTML = orderedCats.map((cat) => {
       const count = visible.filter((t) => t.cat === cat).length;
       const code = visible.find((t) => t.cat === cat)?.code || codeForCat(cat);
       return `<button class="cat" type="button" data-cat="${esc(cat)}">
@@ -782,17 +795,12 @@
     fillFacts();
     const inhouse = state.plan === "inhouse";
     const pkgSec = $("#pkgSec");
-    const pkgNote = $("#pkgNote");
     const heroPkgBit = $("#heroPkgBit");
-    const heroPkgStat = $("#heroPkgStat");
-    const heroStats = $("#heroStats");
     if (pkgSec) pkgSec.hidden = !inhouse;
-    if (pkgNote) pkgNote.hidden = !inhouse;
     if (heroPkgBit) heroPkgBit.hidden = !inhouse;
-    if (heroPkgStat) heroPkgStat.hidden = !inhouse;
-    if (heroStats) heroStats.classList.toggle("stats--2", !inhouse);
     renderRecents();
     syncPlanUI();
+    syncHomeTab();
   }
 
   function renderRecents() {
@@ -1094,7 +1102,7 @@
       btn.setAttribute("aria-pressed", String(on));
       btn.innerHTML = `<svg class="ico" aria-hidden="true"><use href="#i-${on ? "check" : "plus"}"/></svg>`;
       if (item) btn.setAttribute("aria-label", `${on ? "Remove" : "Add"} ${item.name}, ${priceLabel(item)}`);
-      btn.closest(".row")?.classList.toggle("is-on", on);
+      btn.closest(".row, .quick-row")?.classList.toggle("is-on", on);
     });
     paintTray();
     updatePkgAdd();
@@ -1103,7 +1111,10 @@
   }
 
   function haptic() {
-    try { navigator.vibrate?.(8); } catch {}
+    try {
+      if (navigator.userActivation && !navigator.userActivation.hasActiveActivation) return;
+      navigator.vibrate?.(8);
+    } catch {}
   }
 
   function toggle(id) {
@@ -1178,16 +1189,22 @@
         <span>${items.length} · ${money(groupSum(items))}${groupPlus(items)}</span>
       </li>`;
       const rows = items.map((item) => {
-        const detail = item.kind === "package"
-          ? "Health package"
+        const isPkg = item.kind === "package";
+        const detail = isPkg
+          ? `Profile · ${item.count ? `${item.count} ${item.unit}` : "Health panel"}`
           : [item.code, catLabel(item.cat), item.duration ? `report ${item.duration}` : ""]
               .filter(Boolean).join(" · ");
-        return `<li>
+        const groups = isPkg ? orderedGroups(item.groups || []) : [];
+        const groupsHtml = groups.length
+          ? `<div class="picked-groups">${groups.map((g) => `<div><b>${esc(g.title)}:</b> ${esc(g.detail)}</div>`).join("")}</div>`
+          : "";
+        return `<li${isPkg ? ` class="picked-profile-item"` : ""}>
           <span class="picked-name">${esc(item.name)}<small>${esc(detail)}</small></span>
           <span class="picked-price">${item.ourRate ? `<span class="rate-tag">MRP</span>` : ""}${esc(priceLabel(item))}</span>
           <button class="remove" type="button" data-remove="${esc(item.id)}" aria-label="Remove ${esc(item.name)}">
             <svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg>
           </button>
+          ${groupsHtml}
         </li>`;
       }).join("");
       return head + rows;
@@ -1210,19 +1227,58 @@
     openSheet(listSheet);
   }
 
+  const nativePlugin = () => window.Capacitor?.Plugins?.LiveLifeNative || null;
+  const isNativePlatform = () => Boolean(window.Capacitor?.isNativePlatform?.());
+
   function listText() {
     const groups = planGroups();
-    const lines = [`${LAB_INFO.name} — Udumalpet`, `My test list (${selection.size})`];
+    const lines = [`*${LAB_INFO.name}* — Udumalpet`, `Test & Profile Estimate (${selection.size} ${selection.size === 1 ? "item" : "items"})`];
     for (const plan of ["inhouse", "outsource"]) {
       const items = groups[plan];
       if (!items.length) continue;
       lines.push("", `${PLAN_LABEL[plan]}`);
-      for (const item of items) lines.push(`• ${item.name} — ${priceLabel(item)}`);
+      for (const item of items) {
+        const dur = plan === "outsource" && item.duration ? ` (${item.duration})` : "";
+        lines.push(`• ${item.name}${dur} — ${priceLabel(item)}`);
+        if (item.kind === "package") {
+          for (const g of orderedGroups(item.groups || [])) {
+            lines.push(`  - ${g.title}: ${g.detail}`);
+          }
+        }
+      }
       lines.push(`${PLAN_LABEL[plan]} subtotal: ${money(groupSum(items))}${groupPlus(items)}`);
     }
-    lines.push("", `Total: ${totalText()}`);
-    if (LAB_INFO.phones?.length) lines.push(`Lab: ${LAB_INFO.phones.join(" / ")}`);
-    lines.push("Rates from the lab’s price list.");
+    lines.push("", `*Total: ${totalText()}*`);
+    if (LAB_INFO.address) lines.push("", `Address: ${LAB_INFO.address}`);
+    if (LAB_INFO.phones?.length) lines.push(`Phone: ${LAB_INFO.phones.join(" / ")}`);
+    return lines.join("\n");
+  }
+
+  function pkgText(p) {
+    const lines = [`*${p.short || p.name}* — ${priceLabel(p)}`];
+    if (p.count) lines.push(`${p.count} ${p.unit}`);
+    if (p.fasting) lines.push("Fasting: 10–12 hours without food required.");
+    for (const g of orderedGroups(p.groups || [])) {
+      lines.push("", `*${g.title}*`, g.detail);
+    }
+    if (LAB_INFO.name) lines.push("", `${LAB_INFO.name} · Udumalpet`);
+    if (LAB_INFO.phones?.length) lines.push(`Phone: ${LAB_INFO.phones.join(" / ")}`);
+    return lines.join("\n");
+  }
+
+  function testText(t) {
+    const lines = [
+      `*${t.name}* — ${priceLabel(t)}`,
+      `${PLAN_LABEL[planOf(t)]} · ${catLabel(t.cat)}`,
+    ];
+    if (t.duration) lines.push(`Report time: ${t.duration}`);
+    if (t.sample) lines.push(`Sample: ${t.sample}`);
+    if (t.method) lines.push(`Method: ${t.method}`);
+    if (t.volume) lines.push(`Volume: ${t.volume}`);
+    if (t.schedule) lines.push(`Schedule: ${t.schedule}`);
+    if (t.note) lines.push(`Note: ${t.note}`);
+    if (LAB_INFO.name) lines.push("", `${LAB_INFO.name} · Udumalpet`);
+    if (LAB_INFO.phones?.length) lines.push(`Phone: ${LAB_INFO.phones.join(" / ")}`);
     return lines.join("\n");
   }
 
@@ -1249,27 +1305,286 @@
     return legacyCopy(text);
   }
 
-  async function shareText(text, title) {
-    if (navigator.share) {
+  async function copyImageBlob(blob) {
+    if (!blob || !navigator.clipboard?.write || typeof ClipboardItem === "undefined") return false;
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function downloadBlob(filename, blob) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function normalizeWaPhone(raw) {
+    const digits = String(raw || "").replace(/[^0-9]/g, "");
+    if (!digits) return "";
+    if (digits.length === 10) return "91" + digits;
+    if (digits.length === 11 && digits.startsWith("0")) return "91" + digits.slice(1);
+    return digits;
+  }
+
+  let shareSeq = 0;
+  let shareReturnSheet = null;
+  let shareSession = null;
+
+  function syncShareModeUI() {
+    if (!shareSession) return;
+    const isImg = shareSession.mode === "image";
+    $$("#shareModeSeg [data-share-mode]").forEach((b) => {
+      b.setAttribute("aria-pressed", String(b.dataset.shareMode === shareSession.mode));
+    });
+    if (shareImgWrap) shareImgWrap.hidden = !isImg;
+    if (shareTextPreview) shareTextPreview.hidden = isImg;
+    if (shareSaveBtn) shareSaveBtn.hidden = !isImg;
+  }
+
+  async function openShare({ eyebrow, title, filename, text, renderImage, returnTo = null }) {
+    const seq = ++shareSeq;
+    shareReturnSheet = returnTo && returnTo !== shareSheet ? returnTo : null;
+    shareSession = {
+      eyebrow: eyebrow || "Share",
+      title: title || "Send to customer",
+      filename: filename || "live-life-lab.png",
+      text: text || "",
+      mode: "image",
+      image: null,
+      imagePromise: null,
+    };
+
+    if (shareEyebrow) shareEyebrow.textContent = shareSession.eyebrow;
+    if (shareTitle) shareTitle.textContent = shareSession.title;
+    if (shareTextPreview) shareTextPreview.textContent = shareSession.text;
+    if (shareImgPreview) {
+      shareImgPreview.hidden = true;
+      shareImgPreview.removeAttribute("src");
+    }
+    if (shareLoading) {
+      shareLoading.hidden = false;
+      shareLoading.textContent = "Generating card image…";
+    }
+    syncShareModeUI();
+
+    if (shareReturnSheet) {
+      openSheet(shareSheet, { keepHistory: true });
+      if (history.state?.ll !== "sub") history.pushState({ ll: "sub" }, "");
+    } else {
+      openSheet(shareSheet);
+    }
+
+    const genPromise = Promise.resolve().then(() => renderImage?.());
+    shareSession.imagePromise = genPromise;
+    try {
+      const result = await genPromise;
+      if (seq !== shareSeq || !shareSession) return;
+      shareSession.image = result || null;
+      if (result?.dataUrl && shareImgPreview) {
+        shareImgPreview.src = result.dataUrl;
+        shareImgPreview.hidden = false;
+        if (shareLoading) shareLoading.hidden = true;
+      } else if (shareLoading) {
+        shareLoading.textContent = "Preview unavailable — text mode ready";
+      }
+    } catch {
+      if (seq !== shareSeq) return;
+      if (shareLoading) shareLoading.textContent = "Could not render image — use Text mode";
+    }
+  }
+
+  async function ensureShareImageReady() {
+    if (!shareSession) return null;
+    if (!shareSession.image && shareSession.imagePromise) {
+      try { await shareSession.imagePromise; } catch {}
+    }
+    return shareSession.image;
+  }
+
+  function closeShareSheet(fromPop = false) {
+    const ret = shareReturnSheet;
+    shareReturnSheet = null;
+    if (ret) {
+      if (!fromPop && history.state?.ll === "sub") {
+        // Let popstate restore the underlying sheet cleanly without racing
+        shareReturnSheet = ret;
+        history.back();
+        return;
+      }
+      openSheet(ret, { keepHistory: true });
+      return;
+    }
+    closeSheet(shareSheet, fromPop);
+  }
+
+  async function performShare(target) {
+    if (!shareSession) return;
+    const phone = sharePhone ? sharePhone.value.trim() : "";
+    const wantImage = shareSession.mode === "image";
+    const image = wantImage ? await ensureShareImageReady() : null;
+    const native = nativePlugin();
+
+    if (native) {
       try {
-        await navigator.share({ title, text });
+        await native.shareContent({
+          target,
+          title: shareSession.title,
+          text: shareSession.text,
+          imageBase64: wantImage && image?.base64 ? image.base64 : "",
+          filename: shareSession.filename,
+          phone,
+        });
         return;
       } catch (err) {
-        if (err && err.name === "AbortError") return;
+        showToast(err?.message || "Could not open share app");
+        return;
       }
     }
-    if (await copyToClipboard(text)) {
+
+    const pngFile = wantImage && image?.blob
+      ? new File([image.blob], shareSession.filename, { type: "image/png" })
+      : null;
+
+    if (target === "whatsapp") {
+      const waPhone = normalizeWaPhone(phone);
+      if (pngFile && !waPhone && navigator.canShare?.({ files: [pngFile] })) {
+        try {
+          await navigator.share({ files: [pngFile], title: shareSession.title, text: shareSession.text });
+          return;
+        } catch (err) {
+          if (err?.name === "AbortError") return;
+        }
+      }
+      const copiedImg = pngFile ? await copyImageBlob(image.blob) : false;
+      const waUrl = `https://wa.me/${waPhone}?text=${encodeURIComponent(shareSession.text)}`;
+      window.open(waUrl, "_blank", "noopener");
+      if (copiedImg) showToast("Card image copied — paste in WhatsApp");
+      else if (wantImage && pngFile) showToast("WhatsApp opened — use Save image to attach the card");
+      return;
+    }
+
+    if (target === "sms") {
+      const cleanPhone = phone.replace(/[^0-9+]/g, "");
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      if (!isMobile) {
+        if (await copyToClipboard(shareSession.text)) {
+          showToast("Message copied — paste into your messaging app");
+        }
+        return;
+      }
+      const smsUrl = `sms:${cleanPhone}?body=${encodeURIComponent(shareSession.text)}`;
+      location.href = smsUrl;
+      return;
+    }
+
+    // "system" / More apps
+    if (pngFile && navigator.canShare?.({ files: [pngFile] })) {
+      try {
+        await navigator.share({ files: [pngFile], title: shareSession.title, text: shareSession.text });
+        return;
+      } catch (err) {
+        if (err?.name === "AbortError") return;
+      }
+    }
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: shareSession.title, text: shareSession.text });
+        return;
+      } catch (err) {
+        if (err?.name === "AbortError") return;
+      }
+    }
+    if (wantImage && image?.blob) {
+      downloadBlob(shareSession.filename, image.blob);
+      showToast("Image downloaded");
+    } else if (await copyToClipboard(shareSession.text)) {
       showToast("Copied to clipboard");
-    } else {
-      showToast("Could not copy on this browser");
+    }
+  }
+
+  async function saveShareImage() {
+    if (!shareSession) return;
+    const image = await ensureShareImageReady();
+    if (!image) {
+      showToast("Image is not ready yet");
+      return;
+    }
+    const native = nativePlugin();
+    if (native && image.base64) {
+      try {
+        const res = await native.saveImage({ imageBase64: image.base64, filename: shareSession.filename });
+        showToast(`Saved to ${res?.location || "Pictures/LiveLifeLab"}`);
+        return;
+      } catch (err) {
+        showToast(err?.message || "Could not save image");
+        return;
+      }
+    }
+    if (image.blob) {
+      downloadBlob(shareSession.filename, image.blob);
+      showToast("Image saved");
     }
   }
 
   function shareList() {
     if (!selection.size) return;
-    const text = listText();
-    if (openSheetEl) closeSheet(openSheetEl);
-    shareText(text, `My test list — ${LAB_INFO.shortName || "Live Life"} Lab`);
+    const rawGroups = planGroups();
+    const groups = {
+      inhouse: rawGroups.inhouse.map((it) => (it.kind === "package" ? { ...it, groups: orderedGroups(it.groups || []) } : it)),
+      outsource: rawGroups.outsource,
+    };
+    const hasFasting = [...groups.inhouse, ...groups.outsource].some((it) => it.kind === "package" && it.fasting);
+    const { noted, count } = totalInfo();
+    openShare({
+      eyebrow: "Test & profile estimate",
+      title: `Share estimate (${count} ${count === 1 ? "item" : "items"})`,
+      filename: `live-life-estimate-${new Date().toISOString().slice(0, 10)}.png`,
+      text: listText(),
+      returnTo: openSheetEl === listSheet ? listSheet : null,
+      renderImage: () => window.LiveLifeShareCard?.renderCartCard({
+        lab: LAB_INFO,
+        groups,
+        totalText: totalText(),
+        totalCount: count,
+        noted,
+        hasFasting,
+      }),
+    });
+  }
+
+  function sharePackage(id) {
+    const p = byId.get(id);
+    if (!p || p.kind !== "package") return;
+    const orderedPkg = { ...p, groups: orderedGroups(p.groups || []) };
+    openShare({
+      eyebrow: "Profile / package",
+      title: p.short || p.name,
+      filename: `${slug(p.short || p.name)}.png`,
+      text: pkgText(p),
+      returnTo: openSheetEl === pkgSheet ? pkgSheet : null,
+      renderImage: () => window.LiveLifeShareCard?.renderItemCard({ lab: LAB_INFO, item: orderedPkg }),
+    });
+  }
+
+  function shareTest(id) {
+    const t = byId.get(id);
+    if (!t || t.kind === "package") return;
+    openShare({
+      eyebrow: "Test rate card",
+      title: t.name,
+      filename: `${slug(t.name)}.png`,
+      text: testText(t),
+      returnTo: openSheetEl === testSheet ? testSheet : null,
+      renderImage: () => window.LiveLifeShareCard?.renderItemCard({ lab: LAB_INFO, item: t }),
+    });
   }
 
   function clearList() {
@@ -1319,7 +1634,7 @@
     const groups = orderedGroups(p.groups);
     pkgGroups.innerHTML = groups.map((g) =>
       `<li><b>${esc(g.title)}</b><span>${esc(g.detail)}</span></li>`
-    ).join("") || `<li><b>Details at the lab</b><span>Ask the counter for the full parameter list of this package.</span></li>`;
+    ).join("") || `<li><b>No groups listed</b><span>Tap edit to add the included test groups for this profile.</span></li>`;
     updatePkgAdd();
     openSheet(pkgSheet);
   }
@@ -1407,7 +1722,7 @@
     delete sheet.dataset.closing;
   }
 
-  function openSheet(sheet) {
+  function openSheet(sheet, { keepHistory = false } = {}) {
     cancelPendingClose(sheet);
     if (openSheetEl === sheet && sheet.open) return;
     if (openSheetEl && openSheetEl !== sheet) closeSheet(openSheetEl, true);
@@ -1416,11 +1731,15 @@
     openSheetEl = sheet;
     document.body.classList.add("sheet-open");
     sheet.focus({ preventScroll: true });
-    if (history.state?.ll !== "sheet") history.pushState({ ll: "sheet" }, "");
+    if (!keepHistory && history.state?.ll !== "sheet") history.pushState({ ll: "sheet" }, "");
   }
 
   function closeSheet(sheet, fromPop = false) {
     if (!sheet || !sheet.open || sheet.dataset.closing === "1") return;
+    if (sheet === shareSheet && !fromPop && shareReturnSheet) {
+      closeShareSheet(false);
+      return;
+    }
     sheet.dataset.closing = "1";
     sheet.classList.add("is-closing");
     const finish = () => {
@@ -1433,10 +1752,19 @@
     };
     if (reducedMotion()) finish();
     else closeTimers.set(sheet, setTimeout(finish, 195));
-    if (!fromPop && history.state?.ll === "sheet") history.back();
+    if (!fromPop && (history.state?.ll === "sheet" || history.state?.ll === "sub")) history.back();
   }
 
   window.addEventListener("popstate", (e) => {
+    if (openSheetEl === shareSheet && shareReturnSheet) {
+      closeShareSheet(true);
+      return;
+    }
+    if (manageSheet.open && mState.mode !== "list") {
+      mState.mode = "list";
+      syncManageView();
+      return;
+    }
     if (openSheetEl) {
       closeSheet(openSheetEl, true);
       return;
@@ -1449,6 +1777,34 @@
       showHome({ fromPop: true });
     }
   });
+
+  let lastBackExitAt = 0;
+  window.__llHandleBack = () => {
+    if (openSheetEl === shareSheet) {
+      closeShareSheet(false);
+      return "handled";
+    }
+    if (manageSheet.open && mState.mode !== "list") {
+      exitManageEditor();
+      return "handled";
+    }
+    if (openSheetEl) {
+      closeSheet(openSheetEl);
+      return "handled";
+    }
+    if (state.view === "results") {
+      clearFilters();
+      return "handled";
+    }
+    if (isNativePlatform()) {
+      const now = Date.now();
+      if (now - lastBackExitAt < 2000) return "exit";
+      lastBackExitAt = now;
+      showToast("Press back again to exit", { duration: 2000 });
+      return "handled";
+    }
+    return "exit";
+  };
 
   sheets.forEach((sheet) => {
     sheet.addEventListener("click", (e) => {
@@ -1564,7 +1920,6 @@
   const fLabAddressTa = $("#fLabAddressTa");
   const fLabCharge = $("#fLabCharge");
   const fLabPhones = $("#fLabPhones");
-  const fLabHomeCol = $("#fLabHomeCol");
 
   const importFileInput = $("#importFileInput");
   const importPasteText = $("#importPasteText");
@@ -1679,7 +2034,6 @@
     fLabAddressTa.value = LAB_INFO.addressTamil || "";
     fLabCharge.value = LAB_INFO.inCharge || "";
     fLabPhones.value = (LAB_INFO.phones || []).join(", ");
-    fLabHomeCol.checked = Boolean(LAB_INFO.homeCollection);
   }
 
   function syncManageView() {
@@ -1769,6 +2123,7 @@
     ftDeleteBtn.hidden = !existing;
     disarmButton(ftDeleteBtn, "Delete test", "is-confirming");
     syncManageView();
+    if (manageSheet.open && history.state?.ll !== "sub") history.pushState({ ll: "sub" }, "");
     requestAnimationFrame(() => ftName.focus());
   }
 
@@ -1800,6 +2155,7 @@
     fpDeleteBtn.hidden = !existing;
     disarmButton(fpDeleteBtn, "Delete package", "is-confirming");
     syncManageView();
+    if (manageSheet.open && history.state?.ll !== "sub") history.pushState({ ll: "sub" }, "");
     requestAnimationFrame(() => fpName.focus());
   }
 
@@ -1979,7 +2335,6 @@
       addressTamil: fLabAddressTa.value,
       inCharge: fLabCharge.value,
       phones: fLabPhones.value,
-      homeCollection: fLabHomeCol.checked,
     });
     persistCatalog();
     rebuildCatalog();
@@ -2258,18 +2613,18 @@
     syncManageView();
   });
 
-  mBackBtn.addEventListener("click", () => {
+  function exitManageEditor() {
+    if (history.state?.ll === "sub") {
+      history.back();
+      return;
+    }
     mState.mode = "list";
     syncManageView();
-  });
-  $("#ftCancelBtn").addEventListener("click", () => {
-    mState.mode = "list";
-    syncManageView();
-  });
-  $("#fpCancelBtn").addEventListener("click", () => {
-    mState.mode = "list";
-    syncManageView();
-  });
+  }
+
+  mBackBtn.addEventListener("click", exitManageEditor);
+  $("#ftCancelBtn").addEventListener("click", exitManageEditor);
+  $("#fpCancelBtn").addEventListener("click", exitManageEditor);
 
   mSearch.addEventListener("input", () => {
     mState.q = mSearch.value;
@@ -2401,13 +2756,28 @@
 
   [installBtn, installBtn2].forEach((b) => b?.addEventListener("click", install));
 
-  function shareApp() {
-    const url = location.href.split("#")[0];
-    if (openSheetEl) closeSheet(openSheetEl);
-    shareText(`${LAB_INFO.name} rate list — Udumalpet\n${url}`, `${LAB_INFO.shortName || "Live Life"} Lab rates`);
-  }
-  $("#shareApp").addEventListener("click", shareApp);
-  $("#shareApp2").addEventListener("click", shareApp);
+  shareModeSeg?.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-share-mode]");
+    if (!b || !shareSession) return;
+    shareSession.mode = b.dataset.shareMode === "text" ? "text" : "image";
+    syncShareModeUI();
+  });
+  shareWaBtn?.addEventListener("click", () => performShare("whatsapp"));
+  shareSmsBtn?.addEventListener("click", () => performShare("sms"));
+  shareMoreBtn?.addEventListener("click", () => performShare("system"));
+  shareSaveBtn?.addEventListener("click", saveShareImage);
+  shareCopyBtn?.addEventListener("click", async () => {
+    if (!shareSession) return;
+    if (await copyToClipboard(shareSession.text)) showToast("Copied to clipboard");
+    else showToast("Could not copy on this device");
+  });
+
+  homeQuickTabs?.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-htab]");
+    if (!b) return;
+    state.homeTab = b.dataset.htab === "cats" ? "cats" : "popular";
+    syncHomeTab();
+  });
 
   // ---------- Network + SW ----------
 
@@ -2591,6 +2961,14 @@
     toggle(state.testId);
   });
 
+  pkgShareBtn?.addEventListener("click", () => {
+    if (state.pkgId) sharePackage(state.pkgId);
+  });
+
+  testShareBtn?.addEventListener("click", () => {
+    if (state.testId) shareTest(state.testId);
+  });
+
   pkgEditBtn?.addEventListener("click", () => {
     if (!state.pkgId) return;
     const id = state.pkgId;
@@ -2608,6 +2986,7 @@
   shareListBtn.addEventListener("click", shareList);
   clearListBtn.addEventListener("click", clearList);
   $("#aboutBtn").addEventListener("click", () => openSheet(aboutSheet));
+  footAboutBtn?.addEventListener("click", () => openSheet(aboutSheet));
   $("#manageBtn").addEventListener("click", () => openManage(state.cat === "Package" ? "packages" : "tests"));
   $("#manageBtnFoot")?.addEventListener("click", () => openManage("tests"));
   $("#manageBtnAbout")?.addEventListener("click", () => openManage("tests"));
@@ -2635,13 +3014,17 @@
     state.q = "";
     qClear.hidden = true;
     state.cat = hash === "#packages" ? "Package" : "all";
+    history.replaceState({ ll: "home" }, "", location.pathname + location.search);
+    ensureResultsHistory();
     renderResults({ top: true });
-    resultsPushed = false;
-    history.replaceState({ ll: "results" }, "", location.pathname + location.search);
     return true;
   }
 
   // ---------- Boot ----------
+
+  if (!history.state?.ll) {
+    history.replaceState({ ll: "home" }, "", location.pathname + location.search + location.hash);
+  }
 
   applyTheme();
   fillFacts();
@@ -2656,8 +3039,9 @@
     q.value = initialQ;
     state.q = initialQ;
     qClear.hidden = false;
+    history.replaceState({ ll: "home" }, "", location.pathname + location.search);
+    ensureResultsHistory();
     renderResults();
-    history.replaceState({ ll: "results" }, "", location.pathname + location.search);
   }
 
   if (history.state?.ll === "results") {

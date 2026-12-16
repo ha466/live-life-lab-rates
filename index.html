@@ -55,6 +55,9 @@
   <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
   <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z"/></symbol>
   <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="i-whatsapp" viewBox="0 0 24 24"><path d="M20 11.5a8.5 8.5 0 0 1-12.5 7.5L3.5 20l1.1-3.9A8.5 8.5 0 1 1 20 11.5Z"/><path d="M9.3 8.8c-.2-.5-.5-.5-.7-.5h-.5c-.2 0-.5.1-.7.4-.3.3-.9.9-.9 2.1 0 1.2.9 2.4 1 2.6.2.2 1.8 2.8 4.4 3.8 2.1.8 2.6.7 3 .6.5-.1 1.4-.6 1.6-1.1.2-.5.2-1 .1-1.1-.1-.1-.3-.2-.7-.4s-1.4-.7-1.6-.8c-.2-.1-.4-.1-.6.1-.2.3-.7.8-.8 1-.2.1-.3.2-.6 0-.4-.2-1.4-.5-2.6-1.6-.9-.8-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.6.2-.2.3-.4.5-.6.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-message" viewBox="0 0 24 24"><path d="M21 12a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-2.9-.4-4.1-1L3.5 20.5l1.1-4.3A8.5 8.5 0 1 1 21 12Z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
 </svg>
 
 <div class="app">
@@ -82,7 +85,7 @@
 
     <div class="search" id="searchWrap">
       <svg class="ico search-ico" aria-hidden="true"><use href="#i-search"/></svg>
-      <input id="q" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Search CBC, thyroid, vitamin D…" aria-label="Search tests and health packages">
+      <input id="q" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Search tests, profiles, short forms…" aria-label="Search tests and profiles">
       <button class="clear-btn" id="qClear" type="button" aria-label="Clear search" hidden>
         <svg class="ico" aria-hidden="true"><use href="#i-x"/></svg>
       </button>
@@ -96,90 +99,73 @@
   <main id="main" tabindex="-1">
     <!-- HOME -->
     <div id="home" class="view home">
-      <section class="hero">
-        <p class="eyebrow">Rate list <span class="sep">·</span> Udumalpet</p>
-        <h1>Lab test rates,<br>in the open.</h1>
-        <p class="lede">The full price list from Live Life Health Care Lab — <span data-fact="tests">122</span> tests in this plan<span id="heroPkgBit"> and <span data-fact="packages">7</span> health packages</span>.</p>
-        <dl class="stats" id="heroStats" aria-label="At a glance">
-          <div><dt>Tests</dt><dd data-fact="tests">122</dd></div>
-          <div id="heroPkgStat"><dt>Packages</dt><dd data-fact="packages">7</dd></div>
-          <div><dt>Lowest rate</dt><dd data-fact="from">₹20</dd></div>
-        </dl>
-        <div class="tickline" aria-hidden="true"><span class="ticks"></span><span class="ticklabel">Live Life · Udumalpet · Rate list</span></div>
-      </section>
-
-      <section class="sec" aria-labelledby="planHead">
-        <div class="sec-head">
-          <h2 id="planHead">Rate plans</h2>
-          <span class="plan-hint">Tap to switch</span>
-        </div>
-        <p class="sec-sub">In-house tests are done in our own lab. Outsource tests go to partner labs, so they carry their own rate and a report time.</p>
-        <div class="plan-grid" id="planGrid">
-          <button class="plan-card" type="button" data-plan="inhouse" aria-pressed="true">
-            <span class="plan-kicker">Plan A</span>
-            <span class="plan-name">In-house</span>
-            <span class="plan-count"><b data-plan-count="inhouse">122</b> tests</span>
-            <span class="plan-foot">Done in our lab · 7 packages</span>
+      <section class="desk" aria-label="Rate plan and overview">
+        <div class="seg seg--2 desk-plan" id="planGrid" role="group" aria-label="Rate plan">
+          <button type="button" data-plan="inhouse" aria-pressed="true">
+            <span>In-house</span>
+            <b data-plan-count="inhouse">122</b>
           </button>
-          <button class="plan-card" type="button" data-plan="outsource" aria-pressed="false">
-            <span class="plan-kicker">Plan B</span>
-            <span class="plan-name">Outsource</span>
-            <span class="plan-count"><b data-plan-count="outsource">672</b> tests</span>
-            <span class="plan-foot">Partner labs · report time shown</span>
+          <button type="button" data-plan="outsource" aria-pressed="false">
+            <span>Outsource</span>
+            <b data-plan-count="outsource">672</b>
+          </button>
+        </div>
+        <div class="desk-meta">
+          <p class="desk-facts" id="deskFacts">
+            <span><b data-fact="tests">122</b> tests</span>
+            <span id="heroPkgBit"><span class="sep">·</span> <b data-fact="packages">7</b> profiles</span>
+            <span><span class="sep">·</span> from <b data-fact="from">₹20</b></span>
+          </p>
+          <button class="text-btn link-arrow desk-all" id="allTests" type="button">
+            All <span data-fact="tests">122</span> A–Z <svg class="ico" aria-hidden="true"><use href="#i-chev"/></svg>
           </button>
         </div>
       </section>
 
-      <section class="sec" id="recentsSec" hidden>
+      <section class="sec sec--tight" id="recentsSec" hidden>
         <div class="sec-head">
-          <h2>Recent searches</h2>
+          <h2>Recent</h2>
           <button class="text-btn" id="clearRecents" type="button">Clear</button>
         </div>
         <div class="chip-row" id="recentChips"></div>
       </section>
 
-      <section class="sec" id="pkgSec" aria-labelledby="pkgHead">
+      <section class="sec sec--tight" id="pkgSec" aria-labelledby="pkgHead">
         <div class="sec-head">
-          <h2 id="pkgHead">Health packages</h2>
+          <h2 id="pkgHead">Profiles &amp; packages</h2>
           <button class="text-btn link-arrow" type="button" data-cat="Package">All <span data-fact="packages">7</span> <svg class="ico" aria-hidden="true"><use href="#i-chev"/></svg></button>
         </div>
-        <p class="sec-sub">One price for a full panel of parameters, from <span data-fact="pkgfrom">₹1,600</span>.</p>
-        <div class="rail" id="pkgRail" aria-label="Health packages"></div>
+        <div class="rail" id="pkgRail" aria-label="Profiles and health packages"></div>
       </section>
 
-      <section class="sec" aria-labelledby="commonHead">
+      <section class="sec sec--tight" aria-labelledby="quickBrowseHead">
         <div class="sec-head">
-          <h2 id="commonHead">Everyday tests</h2>
+          <h2 id="quickBrowseHead">Quick pick</h2>
+          <div class="mini-tabs" id="homeQuickTabs" role="tablist" aria-label="Home browse view">
+            <button type="button" role="tab" data-htab="popular" aria-selected="true" aria-pressed="true">Popular</button>
+            <button type="button" role="tab" data-htab="cats" aria-selected="false" aria-pressed="false">Categories</button>
+          </div>
         </div>
-        <div class="quick-grid" id="quickGrid"></div>
-      </section>
-
-      <section class="sec" aria-labelledby="browseHead">
-        <div class="sec-head">
-          <h2 id="browseHead">Browse the list</h2>
+        <div class="chip-row home-cat-bar" id="homeCatBar" aria-label="Quick categories"></div>
+        <div id="homePopularPane">
+          <ul class="quick-ledger" id="quickGrid" aria-label="Popular tests"></ul>
         </div>
-        <div class="cat-grid" id="catGrid"></div>
-        <button class="all-tests" id="allTests" type="button">
-          <span>All <span data-fact="tests">122</span> tests, A–Z</span>
-          <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg>
-        </button>
-      </section>
-
-      <section class="note" id="pkgNote" aria-labelledby="noteHead">
-        <span class="note-ico" aria-hidden="true"><svg class="ico"><use href="#i-clock"/></svg></span>
-        <div>
-          <h2 id="noteHead">Fasting for packages</h2>
-          <p>Live Camp packages need 10–12 hours without food. Ask the lab about your package before you come.</p>
+        <div id="homeCatsPane" hidden>
+          <div class="cat-grid cat-grid--compact" id="catGrid"></div>
         </div>
       </section>
 
-      <footer class="foot">
-        <p class="foot-mark" aria-hidden="true">LL</p>
-        <p class="foot-name" id="footName">Live Life Health Care Lab</p>
-        <p class="foot-place" id="footPlace">14, Aarthi Complex, Near PNB, Udumalpet <span class="sep">·</span> <span lang="ta">உடுமலைப்பேட்டை</span></p>
-        <p class="foot-meta" id="footMeta">S. Satheesh Kumar, DMLD., DXT · Home collection available</p>
-        <div class="foot-phones" id="footPhones"></div>
-        <p class="foot-note">Prices come from the lab’s printed rate list. If a rate has changed, the rate at the counter applies.</p>
+      <footer class="foot-card" aria-label="Lab staff tools">
+        <div class="foot-card-top">
+          <span class="foot-mini-mark" aria-hidden="true">LL</span>
+          <div class="foot-card-info">
+            <p class="foot-name" id="footName">Live Life Health Care Lab</p>
+            <p class="foot-place" id="footPlace">Staff rate tool <span class="sep">·</span> Udumalpet</p>
+          </div>
+          <button class="text-btn link-arrow" id="footAboutBtn" type="button">
+            Lab info <svg class="ico" aria-hidden="true"><use href="#i-chev"/></svg>
+          </button>
+        </div>
         <div class="foot-actions">
           <button class="btn btn-ghost btn-sm" id="manageBtnFoot" type="button">
             <svg class="ico" aria-hidden="true"><use href="#i-edit"/></svg> Update rates
@@ -187,11 +173,7 @@
           <button class="btn btn-ghost btn-sm" id="installBtn" type="button" hidden>
             <svg class="ico" aria-hidden="true"><use href="#i-install"/></svg> Install app
           </button>
-          <button class="btn btn-ghost btn-sm" id="shareApp" type="button">
-            <svg class="ico" aria-hidden="true"><use href="#i-share"/></svg> Share app
-          </button>
         </div>
-        <p class="foot-fine">Works offline <span class="sep">·</span> Your list stays on this phone</p>
       </footer>
     </div>
 
@@ -264,8 +246,8 @@
     <div class="grab" aria-hidden="true"><span></span></div>
     <div class="sheet-head">
       <div>
-        <p class="eyebrow">Your list</p>
-        <h2 id="listTitle">Selected items</h2>
+        <p class="eyebrow">Estimate</p>
+        <h2 id="listTitle">Selected tests &amp; profiles</h2>
       </div>
       <button class="icon-btn sheet-close" type="button" data-close aria-label="Close list">
         <svg class="ico" aria-hidden="true"><use href="#i-x"/></svg>
@@ -275,15 +257,14 @@
       <p class="sheet-sub" id="listSub"></p>
       <ul class="picked" id="listItems"></ul>
       <div class="total-row">
-        <span>Total <small>at listed rates</small></span>
+        <span>Total <small>Selected rates</small></span>
         <strong id="listTotal">₹0</strong>
       </div>
       <p class="fine" id="listFine" hidden>Biopsy is priced by sample size. ₹500 is the base rate.</p>
-      <p class="fine">Prices are saved on this phone. If a rate has changed, the counter rate applies.</p>
     </div>
     <div class="sheet-foot">
       <button class="btn btn-primary" id="shareList" type="button">
-        <svg class="ico" aria-hidden="true"><use href="#i-share"/></svg> Share list
+        <svg class="ico" aria-hidden="true"><use href="#i-share"/></svg> Share estimate
       </button>
       <button class="btn btn-ghost" id="clearList" type="button">Clear list</button>
     </div>
@@ -296,10 +277,13 @@
     <div class="grab" aria-hidden="true"><span></span></div>
     <div class="sheet-head">
       <div>
-        <p class="eyebrow">Health package</p>
+        <p class="eyebrow">Profile / package</p>
         <h2 id="pkgTitle">Package</h2>
       </div>
       <div class="sheet-head-actions">
+        <button class="icon-btn" id="pkgShareBtn" type="button" aria-label="Share package" title="Share package">
+          <svg class="ico" aria-hidden="true"><use href="#i-share"/></svg>
+        </button>
         <button class="icon-btn" id="pkgEditBtn" type="button" aria-label="Edit package" title="Edit package">
           <svg class="ico" aria-hidden="true"><use href="#i-edit"/></svg>
         </button>
@@ -315,7 +299,7 @@
       </div>
       <p class="fasting" id="pkgFast" hidden>
         <svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>
-        10–12 hours of fasting is essential for this package.
+        Fasting required: 10–12 hours without food.
       </p>
       <h3 class="inside-head">What’s inside</h3>
       <ul class="groups" id="pkgGroups"></ul>
@@ -336,6 +320,9 @@
         <h2 id="testTitle">Test</h2>
       </div>
       <div class="sheet-head-actions">
+        <button class="icon-btn" id="testShareBtn" type="button" aria-label="Share test" title="Share test">
+          <svg class="ico" aria-hidden="true"><use href="#i-share"/></svg>
+        </button>
         <button class="icon-btn" id="testEditBtn" type="button" aria-label="Edit test" title="Edit test">
           <svg class="ico" aria-hidden="true"><use href="#i-edit"/></svg>
         </button>
@@ -369,21 +356,15 @@
     <div class="grab" aria-hidden="true"><span></span></div>
     <div class="sheet-head">
       <div>
-        <p class="eyebrow">About</p>
-        <h2 id="aboutTitle">Rates, not estimates</h2>
+        <p class="eyebrow">Staff reference</p>
+        <h2 id="aboutTitle">Lab rate tool</h2>
       </div>
       <button class="icon-btn sheet-close" type="button" data-close aria-label="Close about">
         <svg class="ico" aria-hidden="true"><use href="#i-x"/></svg>
       </button>
     </div>
     <div class="sheet-scroll">
-      <p class="about-p">This is the rate list of <span id="aboutLabName">Live Life Health Care Lab</span>, Udumalpet: <b><span data-fact="in">122</span> in-house tests</b>, <b><span data-fact="out">672</span> outsource tests</b> and <b><span data-fact="packages">7</span> health packages</b>. In-house tests are done in our lab. Outsource tests are sent to partner labs, are priced separately, and show how long the report takes. Prices are in rupees and follow the lab’s printed list. If something has changed, the rate at the counter applies.</p>
-      <p class="about-p">Your selected tests and any rate updates are saved on this device and stay available offline.</p>
-
-      <div class="about-block" id="aboutLabBlock">
-        <p class="about-label">Lab contact &amp; address</p>
-        <div class="about-card" id="aboutLab"></div>
-      </div>
+      <p class="about-p">Internal rate reference and estimate generator for Live Life Health Care Lab: <b><span data-fact="in">122</span> in-house tests</b>, <b><span data-fact="out">672</span> outsource tests</b>, and <b><span data-fact="packages">7</span> profiles &amp; packages</b>. Selected tests and custom rate updates are stored offline on this device.</p>
 
       <div class="about-block">
         <p class="about-label">Appearance</p>
@@ -399,13 +380,10 @@
           <svg class="ico" aria-hidden="true"><use href="#i-edit"/></svg> Update rates &amp; data
         </button>
         <button class="btn btn-primary" id="installBtn2" type="button" hidden>
-          <svg class="ico" aria-hidden="true"><use href="#i-install"/></svg> Install on this phone
-        </button>
-        <button class="btn btn-ghost" id="shareApp2" type="button">
-          <svg class="ico" aria-hidden="true"><use href="#i-share"/></svg> Share this app
+          <svg class="ico" aria-hidden="true"><use href="#i-install"/></svg> Install on this device
         </button>
       </div>
-      <p class="foot-fine">Version 1.2 <span class="sep">·</span> Live Life Health Care Lab, Udumalpet</p>
+      <p class="foot-fine">Staff Build v1.3 <span class="sep">·</span> Live Life Health Care Lab, Udumalpet</p>
     </div>
   </div>
 </dialog>
@@ -531,9 +509,6 @@
               <span>Phone numbers (comma separated)</span>
               <input id="fLabPhones" type="text" placeholder="9751504558, 9751744558, 8190004558">
             </label>
-            <label class="m-check">
-              <input id="fLabHomeCol" type="checkbox"> Home collection available
-            </label>
             <button class="btn btn-primary btn-sm" type="submit">Save lab details</button>
           </form>
         </section>
@@ -656,8 +631,62 @@
   </div>
 </dialog>
 
+<!-- SHARE SHEET -->
+<dialog class="sheet sheet--tall" id="shareSheet" aria-labelledby="shareTitle">
+  <div class="sheet-inner">
+    <div class="grab" aria-hidden="true"><span></span></div>
+    <div class="sheet-head">
+      <div>
+        <p class="eyebrow" id="shareEyebrow">Share</p>
+        <h2 id="shareTitle">Send to customer</h2>
+      </div>
+      <button class="icon-btn sheet-close" type="button" data-close aria-label="Close share options">
+        <svg class="ico" aria-hidden="true"><use href="#i-x"/></svg>
+      </button>
+    </div>
+    <div class="sheet-scroll">
+      <div class="seg seg--2 share-mode-seg" id="shareModeSeg" role="group" aria-label="Share format">
+        <button type="button" data-share-mode="image" aria-pressed="true">Card image</button>
+        <button type="button" data-share-mode="text" aria-pressed="false">Text message</button>
+      </div>
+
+      <div class="share-preview" id="shareImgWrap">
+        <img id="shareImgPreview" alt="Generated share card preview" hidden>
+        <div class="share-loading" id="shareLoading">Generating image card…</div>
+      </div>
+
+      <pre class="share-text-preview" id="shareTextPreview" hidden></pre>
+    </div>
+    <div class="sheet-foot share-sheet-foot">
+      <label class="m-field share-phone-field">
+        <span>Customer mobile (optional · for WhatsApp / SMS)</span>
+        <input id="sharePhone" type="tel" inputmode="tel" autocomplete="off" placeholder="e.g. 9876543210">
+      </label>
+
+      <div class="share-actions-grid">
+        <button class="btn share-btn share-btn--wa" id="shareWaBtn" type="button">
+          <svg class="ico" aria-hidden="true"><use href="#i-whatsapp"/></svg> WhatsApp
+        </button>
+        <button class="btn btn-ghost share-btn" id="shareSmsBtn" type="button">
+          <svg class="ico" aria-hidden="true"><use href="#i-message"/></svg> Messages
+        </button>
+        <button class="btn btn-ghost share-btn" id="shareMoreBtn" type="button">
+          <svg class="ico" aria-hidden="true"><use href="#i-share"/></svg> More apps
+        </button>
+        <button class="btn btn-ghost share-btn" id="shareSaveBtn" type="button">
+          <svg class="ico" aria-hidden="true"><use href="#i-download"/></svg> Save image
+        </button>
+        <button class="btn btn-ghost share-btn share-btn--wide" id="shareCopyBtn" type="button">
+          <svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg> Copy text
+        </button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
 <script src="outsource.js"></script>
 <script src="data.js"></script>
+<script src="share-card.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

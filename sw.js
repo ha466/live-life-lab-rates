@@ -1,6 +1,6 @@
 /* Live Life Lab rates — offline shell.
    Bump VERSION whenever index.html, styles.css, app.js, data.js, outsource.js or the fonts change. */
-const VERSION = "llab-v8";
+const VERSION = "llab-v11";
 const SHELL = [
   "./",
   "./index.html",
@@ -8,6 +8,7 @@ const SHELL = [
   "./app.js",
   "./data.js",
   "./outsource.js",
+  "./share-card.js",
   "./manifest.webmanifest",
   "./icons/icon.svg",
   "./icons/icon-192.png",

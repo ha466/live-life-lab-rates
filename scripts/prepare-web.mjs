@@ -11,6 +11,7 @@ const entries = [
   "app.js",
   "data.js",
   "outsource.js",
+  "share-card.js",
   "manifest.webmanifest",
   "sw.js",
   "assets",
